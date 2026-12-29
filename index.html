@@ -30,6 +30,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 
 <style>
+/* só o ª e o º dos títulos; derivada da Bangers (licença OFL 1.1) */
+@font-face{font-family:RPGOrdinal;src:url(data:font/woff2;base64,d09GMgABAAAAAAKsAAoAAAAABEQAAAJhAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqCNIILATYCJAMMCwgABCAFgg4HKBtiA1GUy0UE8JcCbgxFYVm/OsSFTxElTcqytQidB54gaa7m3YNXaHGZT/67cvRtaN8AzafGfW93v3WA0jUwAZwORyUSVa530xVPyblaNzfhepln4Z/YvSxkSA2gW/CfB/7v3f27PamTJpiOCRYvoPiBUODFP3kgycEJh2mcQYBHn97wAPIEjCt1g6OMojyz1JJIPnWYFiuV2nLHb+3FnxPNoPmtLQyTAMMst0BeKIogoSwwCZh6m+gA0U/m8RQM2hEsaogyHOpS5OsLwIywpVkUwAAaDAFocDgCeDgIakblEwPt2y8kMJN4vDaLQAkBAOAAAIBh61aq6XG2Uzp79SYVnXpRbNuapm1Mk9D7+Lg633z07rq7M+27My2j2cWHyUkxM5kf2ogsE23Elik1J+Qj73ZZfBSHH4aue3fxH66OEtoh2jN0DYHYldRyJ7jaFfgIJJA28jj+imBLeT9QE2wWFzW6unPC2cmgo1HGefRxPbRrY0YsO0rd5Z7Co0Pt/6rdF0t5sEmg2UdcrPzvloGO+X/exZmmGGWNXumFtguSVL+9PeolgpyFUa0NAIAACCxvAqcM399L2BfA5/+6+BLKgzzFA4YCAALsXd4J8qNYRluSO4RF3wTZUdGdQgCMNwYAKNB4wkkAQIghF4pPrEu5U2FIKgSh4wdCycSrUqnc8XPGe3ZVr9sbs/KB/yWoTsPxdXZYs4SIuT4OrYedvLhg/QQydy9E+ziDCDOn0tNaP1TYtLTZAc0qO83RIBdBAK1XoNkiZCnG1QNEGFEPQgx6KwhVsai3IPDizgtFhilBfgAA) format("woff2");unicode-range:U+AA,U+BA}
 :root{
   color-scheme:light;
   --tinta:#1d1522; --roxo:#5b1fa3; --roxo-esc:#43147c; --roxo-claro:#efe7f9; --vinho:#4a1d37; --barba:#d9453f; --pop:#ffe21f;
@@ -38,7 +40,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 Nunito,system-ui,sans-serif}
-h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.08;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:RPGOrdinal,Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,6vw,52px)} h2{font-size:30px} h3{font-size:22px}
 p{margin:0} a{color:var(--roxo)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -116,7 +118,7 @@ summary{cursor:pointer}
 .mesas{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
 .mesa{background:var(--papel);border:2px solid var(--tinta);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .mesa.sel{border-color:var(--roxo);box-shadow:inset 0 0 0 2px var(--roxo);background:#faf7fe}
-.mesa .num{font-family:Bangers,Impact,sans-serif;font-size:19px;letter-spacing:.04em;color:var(--roxo)}
+.mesa .num{font-family:RPGOrdinal,Bangers,Impact,sans-serif;font-size:19px;letter-spacing:.04em;color:var(--roxo)}
 .mesa .sinopse{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mesa .sinopse.curta{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .mesa .fim{margin-top:auto;padding-top:4px}
@@ -134,7 +136,7 @@ summary{cursor:pointer}
 .abas b{background:var(--barba);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:5px}
 .painel{max-width:1200px;margin:auto;padding:24px 20px 80px;display:grid;gap:22px} .painel>*{min-width:0}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--papel);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
-.nums div{padding:16px 18px;border-right:1px solid var(--linha)} .nums strong{display:block;font:400 38px/1 Bangers,Impact,sans-serif;color:var(--roxo)}
+.nums div{padding:16px 18px;border-right:1px solid var(--linha)} .nums strong{display:block;font:400 38px/1 RPGOrdinal,Bangers,Impact,sans-serif;color:var(--roxo)}
 .chave{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--linha)}
 .chave:last-child{border:0}
 .sw{width:58px;height:32px;border-radius:99px;border:2px solid var(--tinta);background:#cfc8d6;position:relative;cursor:pointer;flex:none;padding:0}
@@ -1076,7 +1078,7 @@ async function abrirSala(id) {
   S.sala = { id: r.mesa.id, r: r, versao: '', espera: 10000 };
   var m = r.mesa, lk = function (u, t, c) { return u ? '<a class="bt m ' + (c || '') + '" href="' + esc(u) + '">' + t + '</a>' : ''; };
   app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel">' + (adm ? '<div><button class="lk" data-a="aba" data-v="mesas">Voltar para as mesas</button></div>' : '') +
-    '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + '<span title="' + esc(m.mestre) + '">' + avDe(r.uidMestre, m.mestre, 'g') + '</span>' + '<div><span class="num" style="font:400 24px Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
+    '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + '<span title="' + esc(m.mestre) + '">' + avDe(r.uidMestre, m.mestre, 'g') + '</span>' + '<div><span class="num" style="font:400 24px RPGOrdinal,Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
     '<div class="linha">' + lk(r.discord, 'Servidor do Discord', 'p') + '<span class="tag">No Discord, entre na sala Mesa ' + n2(m.numero) + '</span>' + lk(m.linkVtt, 'Abrir ' + esc(m.plataforma)) + lk(m.linkGrupo, 'Grupo da mesa', 'pop') + lk(r.grupoAvisos, 'Grupo de avisos') + lk(r.grupoGeral, 'Grupo geral') + (r.gere ? '<button class="bt m" data-a="editarSala">Editar página</button><button class="bt m pop" data-a="visual">Fotos e logos</button>' : '') + '</div></div>' +
     (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' && S.eu.perfil === 'jogador' ? '<button class="bt m" data-a="desistir">Não vou poder ir</button>' : '') + '</div></div>' : '') +
     (r.gere && !m.linkGrupo ? '<div class="nota linha entre"><span><b>Tem um grupo da mesa?</b> Coloque o link e cada jogador novo já recebe o convite.</span><button class="bt m" data-a="editarSala">Colocar link do grupo</button></div>' : '') +
