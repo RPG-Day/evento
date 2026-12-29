@@ -81,6 +81,14 @@ input.ruim,textarea.ruim,select.ruim{border-color:var(--erro);background:var(--e
 .apoio{display:flex;gap:18px;align-items:center;flex-wrap:wrap} .apoio svg{width:168px;height:168px;flex:none;background:#fff;border:2px solid var(--tinta);border-radius:10px} .apoio>div{flex:1;min-width:210px}
 .rodape{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
 .passos{margin:0;padding-left:22px;display:grid;gap:8px}
+.av{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none;display:block;background:#fff} .av.m{width:46px;height:46px;border-radius:12px} .av.g{width:96px;height:96px;border-radius:23px}
+.falou{display:flex;gap:8px;align-items:flex-end;align-self:flex-start;max-width:88%} .falou.eu{align-self:flex-end;flex-direction:row-reverse} .falou .bal{max-width:none;min-width:0;align-self:auto}
+.topo .meuav{padding:0;border:0;background:none;cursor:pointer;border-radius:12px;flex:none}
+.monta{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start} .monta .ver{display:grid;gap:10px;justify-items:center} .monta .ver img{width:190px;height:190px;display:block}
+.partes{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 10px} .partes button{white-space:nowrap;border:1.5px solid var(--linha);background:#fff;border-radius:99px;padding:7px 13px;font-weight:800;font-size:14px;cursor:pointer} .partes button[aria-selected=true]{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.opav{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;padding:3px} .opav button{border:3px solid transparent;background:none;border-radius:20px;padding:2px;cursor:pointer;font-size:12px;font-weight:700;line-height:1.2} .opav img{width:100%;display:block;margin-bottom:3px} .opav button[aria-pressed=true]{border-color:var(--roxo);background:var(--roxo-claro)}
+.opav .cor{aspect-ratio:1;border:2px solid var(--tinta);border-radius:14px} .opav .cor[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--roxo)}
+@media screen and (max-width:600px){.monta{grid-template-columns:minmax(0,1fr)} .monta .ver{position:sticky;top:-16px;background:#fff;z-index:1;padding:6px 0;grid-template-columns:104px 1fr;justify-items:start;align-items:center} .monta .ver img{width:104px;height:104px} .opav{grid-template-columns:repeat(4,1fr)}}
 .novas{align-self:stretch;text-align:center;font-weight:800;font-size:14px;color:var(--barba);border-bottom:2px solid var(--barba);padding-bottom:4px}
 summary{cursor:pointer}
 .mel{position:absolute;left:-9999px}
@@ -179,7 +187,7 @@ dialog{border:3px solid var(--tinta);border-radius:14px;padding:22px;width:min(6
   .corpo{padding:20px 14px 120px} .painel{padding:18px 14px 60px} .caixa,.reg{padding:14px} .topo{padding:8px 14px;gap:10px} .abas{padding:0 6px}
   .chat{padding:0;height:min(560px,72dvh)} dialog{padding:16px;max-height:94dvh} h2{font-size:26px}
   .nums{grid-template-columns:1fr 1fr} .nums div{padding:12px 14px;border-bottom:1px solid var(--linha)}
-  .filtros input{max-width:none;flex-basis:100%} .arq{flex-wrap:wrap} .arq>div{flex-basis:100%}
+  .filtros input{max-width:none;flex-basis:100%} .arq{flex-wrap:wrap} .arq>div{flex-basis:calc(100% - 60px)}
   .login .logo{height:130px} .barra .bt{padding:8px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -281,6 +289,202 @@ function lerForm(f) {
   });
   return o;
 }
+
+/* ---------- avatares: desenhados aqui mesmo; a pessoa guarda só um código curto, como 1.3.4.2.0.1.0.7.2.1.0.5 ---------- */
+var AV = (function () {
+  var T = '#1d1522', PELE = ['#ffe0c7', '#f4c19a', '#d99a6c', '#b06f43', '#7d4a2d', '#4f2e20', '#8fc05a', '#5fb7c9', '#a884d8', '#d9534a', '#b9c2cc', '#f0a24b'];
+  var CAB = ['#1f1a24', '#4a2c1d', '#8a4b22', '#c9752b', '#e0483c', '#f2cd5c', '#f4f1ea', '#8b8f9c', '#7a35c0', '#e85fa6', '#2f8fe0', '#37b26c'];
+  var COR = ['#5b1fa3', '#d9453f', '#2f6fe0', '#1f8a52', '#ffcf24', '#f07f2a', '#e0559b', '#17a3a3', '#7a4a2a', '#4a4754', '#f4f1ea', '#23202b'];
+  var FUN = ['#ffe21f', '#8fd3ff', '#c9a7f5', '#ffb3a7', '#a8e6b4', '#ffd29a', '#f5f0fa', '#5b1fa3', '#4a1d37', '#24506e', '#2d6b4a', '#1d1522'];
+  var P = [
+    ['Raça', ['Humano', 'Elfo', 'Anão', 'Orc', 'Infernal', 'Robô', 'Alienígena', 'Felino']], ['Pele', PELE],
+    ['Cabelo', ['Careca', 'Curto', 'Espetado', 'Moicano', 'Longo', 'Black power', 'Tranças', 'Coque', 'Chanel', 'Rabo de cavalo', 'Franja de lado', 'Cacheado']], ['Cor do cabelo', CAB],
+    ['Olhos', ['Normais', 'Sorrindo', 'Bravos', 'Com sono', 'Brilhantes', 'Piscando']], ['Boca', ['Sorriso', 'Séria', 'Risada', 'Presas', 'Língua', 'Torta']],
+    ['Barba', ['Sem barba', 'Cavanhaque', 'Cheia', 'Bigode', 'Longa', 'Por fazer']],
+    ['Roupa', ['Armadura', 'Manto de mago', 'Capa de ladino', 'Bardo', 'Investigador', 'Traje espacial', 'Cyberpunk', 'Cientista', 'Clérigo', 'Moletom', 'Druida', 'Pirata']], ['Cor da roupa', COR],
+    ['Cabeça', ['Nada', 'Chapéu de mago', 'Capuz', 'Elmo', 'Coroa', 'Chapéu de detetive', 'Chapéu de pirata', 'Capacete espacial', 'Fones', 'Coroa de flores', 'Boné', 'Bandana']],
+    ['Rosto', ['Nada', 'Óculos', 'Visor', 'Tapa-olho', 'Cicatriz', 'Pintura de guerra', 'Máscara', 'Monóculo', 'Sardas']], ['Fundo', FUN]];
+  function esc(hex, k) { var n = parseInt(hex.slice(1), 16), f = function (v) { v = k < 0 ? v * (1 + k) : v + (255 - v) * k; return ('0' + Math.round(v).toString(16)).slice(-2); }; return '#' + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); }
+  function p(d, f, w, x) { return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="' + T + '" stroke-width="' + (w === undefined ? 2.6 : w) + '" stroke-linejoin="round" stroke-linecap="round" ' + (x || '') + '/>'; }
+  function c(x, y, r, f, w) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (w === 0 ? '' : ' stroke="' + T + '" stroke-width="' + (w || 2.6) + '"') + '/>'; }
+  function ln(d, cor, w) { return '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function par(s) { return s + '<g transform="matrix(-1 0 0 1 100 0)">' + s + '</g>'; }
+  function estrela(x, y, r, f, w) { var d = ''; for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); } return p(d + 'Z', f, w === undefined ? 1.6 : w); }
+  var OMBRO = 'M12 104C12 87 25 79 40 75H60C75 79 88 87 88 104Z';
+
+  function roupa(n, k) {
+    var e = esc(k, -.35), l = esc(k, .3), b = function (f) { return p(OMBRO, f); };
+    switch (n) {
+      case 0: return b('#aeb6c4') + p('M38 76L42 104H58L62 76L50 82Z', k) + par(p('M10 96C9 81 21 75 33 80C36 88 32 95 24 97C18 98 13 98 10 96Z', '#cfd6e0') + c(21, 88, 1.6, T, 0)) + p('M37 74C42 80 58 80 63 74L61 82C55 86 45 86 39 82Z', '#cfd6e0');
+      case 1: return b(k) + p('M36 74L50 98L64 74L72 80L54 104H46L28 80Z', l) + estrela(25, 93, 4.4, '#ffe21f') + estrela(76, 95, 3.6, '#ffe21f');
+      case 2: return b(esc(k, -.5)) + p('M20 84C30 78 40 78 50 84C60 78 70 78 80 84C74 92 62 94 50 91C38 94 26 92 20 84Z', k) + ln('M27 95L74 104', '#8a5a2b', 5) + c(50, 88, 3.6, '#ffcf24', 2);
+      case 3: return b(k) + p('M44 80L46 104H54L56 80Z', '#fff') + par(p('M50 79C46 72 36 71 33 76C34 83 43 86 50 82Z', '#fff', 2.2)) + c(50, 90, 1.6, T, 0) + c(50, 97, 1.6, T, 0) + ln('M20 92C24 89 28 89 31 91', '#ffe21f', 2.6) + ln('M80 92C76 89 72 89 69 91', '#ffe21f', 2.6);
+      case 4: return b(k) + p('M41 75L50 104L59 75Z', '#fff') + p('M47 82H53L51.5 87L54 99L50 104L46 99L48.5 87Z', '#b3261e', 2) + par(p('M40 74L30 80L36 88L32 91L47 104L50 100Z', l));
+      case 5: return b('#f2f4f8') + p('M34 74C40 80 60 80 66 74L69 82C58 90 42 90 31 82Z', k) + p('M39 91H61V104H39Z', '#cfd6e0', 2.2) + c(45, 97, 2.2, '#d9453f', 0) + c(51, 97, 2.2, '#ffcf24', 0) + c(57, 97, 2.2, '#37b26c', 0) + par(ln('M20 90L25 103', k, 4));
+      case 6: return b('#2a2633') + p('M43 78L46 104H54L57 78Z', '#59536a') + par(p('M41 76L33 68L28 80L42 95Z', '#3c3749') + ln('M18 90L24 103', k, 2.8) + ln('M34 73L32 80', k, 2.4));
+      case 7: return b('#f7f9fc') + p('M41 75L50 102L59 75Z', k) + par(p('M40 74L31 80L37 87L49 103Z', '#fff')) + p('M66 91H77V101H66Z', '#fff', 2) + ln('M70 88V94', '#2f6fe0', 2.4) + ln('M74 88V94', '#d9453f', 2.4);
+      case 8: return b('#f7f3e8') + p('M39 75L41 104H59L61 75L50 80Z', k) + c(50, 93, 4.6, '#ffe21f', 2) + ln('M50 84.500V86M42 93H43M57 93H58M44.5 87.500L45.5 88.500M55.5 87.500L54.5 88.5', '#ffe21f', 2) + par(ln('M27 83C24 90 23 97 23 103', '#ffcf24', 2.6));
+      case 9: return b(k) + p('M31 77C36 70 64 70 69 77C66 88 34 88 31 77Z', e) + p('M41 76C45 81 55 81 59 76L56 82H44Z', l, 0) + ln('M43 85V96', '#fff', 2.4) + ln('M57 85V94', '#fff', 2.4);
+      case 10: return b(k) + ['28 82 -50', '38 85 -20', '50 87 0', '62 85 20', '72 82 50'].map(function (q) { var a = q.split(' '); return '<g transform="translate(' + a[0] + ' ' + a[1] + ') rotate(' + a[2] + ')">' + p('M0 -9C7 -3 6 6 0 11C-6 6 -7 -3 0 -9Z', '#5fae4b', 2.2) + ln('M0 -4V7', '#2d6b4a', 1.4) + '</g>'; }).join('');
+      default: return b('#fff') + '<g stroke="#2f5fa8" stroke-width="3.4">' + [83, 90, 97].map(function (y) { return '<path d="M36 ' + y + 'H64"/>'; }).join('') + '</g>' + par(p('M41 75C28 78 12 86 12 104H33C33 92 36 84 41 75Z', k) + c(30, 94, 1.5, '#ffcf24', 0));
+    }
+  }
+  function atras(n, h) {
+    switch (n) {
+      case 4: return p('M25 42C19 14 81 14 75 42C76 58 82 72 84 88C76 92 68 90 63 84H37C32 90 24 92 16 88C18 72 24 58 25 42Z', h);
+      case 5: return p('M50 3C62 1 72 7 77 15C86 21 88 33 84 42C84 53 76 59 68 58H32C24 59 16 53 16 42C12 33 14 21 23 15C28 7 38 1 50 3Z', h);
+      case 6: return par([56, 65, 74, 83].map(function (y, i) { return p('M' + (22 - i) + ' ' + (y - 6) + 'C' + (12 - i) + ' ' + y + ' ' + (15 - i) + ' ' + (y + 6) + ' ' + (22 - i) + ' ' + (y + 6) + 'C' + (29 - i) + ' ' + (y + 6) + ' ' + (31 - i) + ' ' + y + ' ' + (22 - i) + ' ' + (y - 6) + 'Z', h, 2.2); }).join('') + c(19, 91, 2.6, '#ffcf24', 2));
+      case 7: return c(50, 14, 10, h);
+      case 8: return p('M24 42C18 14 82 14 76 42L79 66C73 71 66 70 63 66H37C34 70 27 71 21 66Z', h);
+      case 9: return p('M66 22C84 10 96 26 90 44C88 56 92 64 86 74C76 66 76 52 77 42C76 34 72 30 64 30Z', h);
+      case 11: return [[24, 32, 9], [18, 44, 9], [20, 57, 9], [25, 68, 8], [76, 32, 9], [82, 44, 9], [80, 57, 9], [75, 68, 8]].map(function (q) { return c(q[0], q[1], q[2], h); }).join('');
+    }
+    return '';
+  }
+  function frente(n, h) {
+    var lz = esc(h, .25);
+    switch (n) {
+      case 0: return '';
+      case 2: return p('M26 43L17 31L28 29L23 15L38 20L43 5L54 17L67 7L67 21L81 18L75 31L82 36L74 43C71 36 64 33 50 34C36 33 29 36 26 43Z', h);
+      case 3: return p('M42 33C35 20 38 8 47 2C49 6 52 5 56 1C64 9 65 21 58 33C54 30 46 30 42 33Z', h) + ln('M48 24C47 17 48 13 50 10', lz, 2);
+      case 4: case 6: return p('M26 49C20 20 40 15 50 20C60 15 80 20 74 49C71 39 61 35 50 26C39 35 29 39 26 49Z', h) + ln('M34 30C37 26 41 24 45 23', lz, 2);
+      case 5: return p('M27 42C24 26 36 20 50 20C64 20 76 26 73 42C70 35 66 33 62 34C58 31 54 32 50 34C46 32 42 31 38 34C34 33 30 35 27 42Z', h, 0);
+      case 8: return p('M25 49C20 18 80 18 75 49C74 43 72 40 70 38H30C28 40 26 43 25 49Z', h) + ln('M36 27C40 24 46 23 50 23', lz, 2);
+      case 10: return p('M26 47C17 18 48 10 63 17C80 21 78 38 74 47C72 38 68 34 64 29C55 41 38 41 31 37C28 40 27 43 26 47Z', h) + ln('M36 29C42 30 50 28 55 23', lz, 2);
+      case 11: return p('M27 43C20 36 23 26 31 25C31 16 42 13 48 18C54 12 66 15 68 24C77 25 80 36 73 43C72 37 67 35 63 37C59 31 53 32 50 36C46 31 40 32 37 37C33 35 28 37 27 43Z', h);
+      default: return p('M26 44C21 20 38 15 53 17C70 17 79 27 74 44C71 37 67 33 61 31C51 36 39 34 33 34C30 37 28 40 26 44Z', h) + ln('M37 26C41 23 46 22 50 22', lz, 2);
+    }
+  }
+  function cabeca(r, s) {
+    var e = esc(s, -.22), or = '', q = '', d = 'M28 42C28 21 72 21 72 42C72 59 63 72 50 72C37 72 28 59 28 42Z';
+    if (r === 0) or = par(p('M30 42C22 38 20 52 29 54Z', s));
+    if (r === 1 || r === 4) or = par(p('M30 42C22 37 14 32 6 31C9 42 18 53 30 54Z', s) + ln('M26 47C21 44 17 40 13 37', e, 2));
+    if (r === 2) { d = 'M25 42C25 22 75 22 75 42C76 60 65 72 50 72C35 72 24 60 25 42Z'; or = par(p('M27 42C17 38 16 54 27 55Z', s)); }
+    if (r === 3) { d = 'M27 40C28 21 72 21 73 40C74 49 78 56 74 64C68 74 58 74 50 74C42 74 32 74 26 64C22 56 26 49 27 40Z'; or = par(p('M28 42C21 37 15 36 9 38C13 47 19 53 28 54Z', s)); }
+    if (r === 5) { d = 'M34 24H66C71 24 74 27 74 32V62C74 68 70 72 64 72H36C30 72 26 68 26 62V32C26 27 29 24 34 24Z'; or = par(p('M27 40H20V54H27Z', '#7d8594')) + p('M50 24V14', 'none') + c(50, 11, 4, '#d9453f'); q = p('M31 38H69V53H31Z', '#23202b') + par(c(31, 66, 1.4, T, 0)); }
+    if (r === 6) d = 'M22 37C22 12 78 12 78 37C78 55 61 73 50 73C39 73 22 55 22 37Z';
+    if (r === 7) { or = par(p('M27 38C24 26 23 16 25 8C35 11 42 17 46 25Z', s) + p('M30 28C29 22 29 18 30 15C34 17 37 20 39 23Z', '#f2a5b5', 0)); q = par(ln('M31 56L15 53M31 60L16 63', T, 1.6)); }
+    return [or, p(d, s) + '<path d="M31 55C35 66 42 70 50 70C58 70 65 66 69 55C66 74 34 74 31 55Z" fill="' + e + '" opacity=".45"/>' + q];
+  }
+  function olhos(r, n, h, s) {
+    var cx = [41, 59], o = '', so = h;
+    if (r === 5) { var z = n === 4 ? '#ffe21f' : n === 2 ? '#ff6a5e' : '#5ff0ff'; return cx.map(function (x, i) { return n === 1 ? ln('M' + (x - 4) + ' 47Q' + x + ' 42 ' + (x + 4) + ' 47', z, 3) : n === 3 || (n === 5 && i) ? ln('M' + (x - 4) + ' 46H' + (x + 4), z, 3) : '<rect x="' + (x - 4) + '" y="41.5" width="8" height="8" rx="' + (n === 2 ? 1 : 3) + '" fill="' + z + '"/>'; }).join(''); }
+    if (r === 6) return cx.map(function (x, i) { var g = i ? 1 : -1; return n === 1 || (n === 5 && i) ? ln('M' + (x - 6) + ' 47Q' + x + ' 40 ' + (x + 6) + ' 47', T, 3) : '<g transform="rotate(' + (g * -18) + ' ' + x + ' 45)"><ellipse cx="' + (x + g) + '" cy="45" rx="8" ry="' + (n === 3 ? 4 : 9.5) + '" fill="' + (n === 4 ? '#ffe21f' : T) + '" stroke="' + T + '" stroke-width="2"/><circle cx="' + (x - 1) + '" cy="' + (n === 3 ? 44 : 41) + '" r="2" fill="#fff"/></g>'; }).join('');
+    cx.forEach(function (x, i) {
+      var g = i ? 1 : -1;
+      if (n === 1 || (n === 5 && i)) o += ln('M' + (x - 4.5) + ' 47Q' + x + ' 41 ' + (x + 4.5) + ' 47', T, 2.8);
+      else {
+        o += '<ellipse cx="' + x + '" cy="46" rx="5" ry="5.4" fill="' + (n === 4 ? '#ffe21f' : '#fff') + '" stroke="' + T + '" stroke-width="2"/>';
+        if (n !== 4) o += (r === 7 ? '<ellipse cx="' + x + '" cy="46" rx="1.7" ry="4.2" fill="' + T + '"/>' : c(x, 46.6, 2.7, T, 0) + c(x + 1, 45.4, .9, '#fff', 0));
+        if (n === 3) o += p('M' + (x - 5.6) + ' 46C' + (x - 5) + ' 38 ' + (x + 5) + ' 38 ' + (x + 5.6) + ' 46Z', s, 2);
+        if (n === 2) o += p('M' + (x - 6 * g) + ' 45.500L' + (x + 6 * g) + ' 40L' + (x - 4 * g) + ' 38Z', s, 0);
+      }
+      o += n === 2 ? ln('M' + (x - 5 * g) + ' 42.500L' + (x + 6 * g) + ' 37', so, r === 2 ? 4.6 : 3.2) : ln('M' + (x - 5) + ' ' + (i ? 37 : 38) + 'Q' + x + ' 34.5 ' + (x + 5) + ' ' + (i ? 38 : 37), so, r === 2 ? 4.6 : 3);
+    });
+    return o;
+  }
+  function nariz(r, s) {
+    var e = esc(s, -.35);
+    if (r === 5 || r === 6) return r === 6 ? c(48, 57, .9, T, 0) + c(52, 57, .9, T, 0) : '';
+    if (r === 7) return p('M46.5 53H53.500L50 57Z', '#e0708a', 1.8);
+    if (r === 2) return p('M45 55C43 50 47 47 50 47C53 47 57 50 55 55C53 58 47 58 45 55Z', esc(s, -.08), 2);
+    if (r === 3) return p('M45 55C46 51 54 51 55 55C53 57 47 57 45 55Z', e, 1.8);
+    return ln('M50 49C49 52 47.5 54 48.5 55.500C49.5 56.3 51 56.2 52 55.6', e, 2.2);
+  }
+  function boca(r, n) {
+    var o;
+    if (r === 5) return n === 1 ? ln('M41 62H59', T, 3) : p('M39 58H61V66H39Z', '#e9edf3', 2) + ln('M44.5 58V66M50 58V66M55.5 58V66', T, 1.5) + (n === 4 ? p('M46 66V70H54V66', '#d9453f', 2) : '');
+    switch (n) {
+      case 1: o = ln('M44 62.500H56', T, 2.6); break;
+      case 2: o = p('M41 59.500H59C58 67 54 69 50 69C46 69 42 67 41 59.500Z', '#7c1f2b', 2.2) + '<path d="M43 60.600H57L56.5 63H43.500Z" fill="#fff"/>'; break;
+      case 3: o = p('M41 60H59C58 65 54 67 50 67C46 67 42 65 41 60Z', '#7c1f2b', 2.2) + p('M43.5 60L45 64.500L47 60M53 60L55 64.500L56.5 60', '#fff', 1.2); break;
+      case 4: o = p('M42 60H58C57 65 54 66.5 50 66.500C46 66.5 43 65 42 60Z', '#7c1f2b', 2.2) + p('M47 63.500H54V68C54 72 47 72 47 68Z', '#f07a8c', 1.8); break;
+      case 5: o = ln('M43 63.500C48 64 54 62.5 57 59.5', T, 2.6); break;
+      default: o = ln('M42.5 60.500C45 65.5 55 65.5 57.5 60.5', T, 2.6);
+    }
+    return o + (r === 3 ? par(p('M40.5 64.500C39 60 39.5 57 41 55C44 58 45 61 45 65Z', '#fff7e0', 1.8)) : '');
+  }
+  function barba(n, h, s) {
+    switch (n) {
+      case 1: return p('M42 65C46 63.5 54 63.5 58 65C58 72 54 78 50 80C46 78 42 72 42 65Z', h, 2.2);
+      case 2: case 4: return p(n === 2 ? 'M27 45C26 65 35 80 50 80C65 80 74 65 73 45C70 55 63 56 58 55C54 53 46 53 42 55C37 56 30 55 27 45Z' : 'M27 45C24 64 32 78 38 86C42 92 46 95 50 99C54 95 58 92 62 86C68 78 76 64 73 45C70 55 63 56 58 55C54 53 46 53 42 55C37 56 30 55 27 45Z', h) + (n === 4 ? ln('M43 77C44 82 46 86 48 89M57 77C56 82 54 86 52 89', esc(h, -.35), 2) : '');
+      case 3: return '';
+      case 5: return '<path d="M29 52C32 68 40 72 50 72C60 72 68 68 71 52C66 58 60 56 50 56C40 56 34 58 29 52Z" fill="' + h + '" opacity=".32"/>';
+    }
+    return '';
+  }
+  function bigode(n, h) { return n === 3 ? p('M50 56C45 53 38 54 32 61C40 63 46 62 50 59C54 62 60 63 68 61C62 54 55 53 50 56Z', h, 2.2) : ''; }
+  function rosto(n, k) {
+    switch (n) {
+      case 1: return '<g fill="#dff3ff" fill-opacity=".35" stroke="' + T + '" stroke-width="2.6"><circle cx="40.5" cy="46" r="7.6"/><circle cx="59.5" cy="46" r="7.6"/><path d="M48 45Q50 43.5 52 45M33 45L27 43M67 45L73 43" fill="none"/></g>';
+      case 2: return p('M27 40H73L71 51C66 54 56 53 50 50C44 53 34 54 29 51Z', '#1fd6d0') + ln('M34 44H50', '#d7fffd', 2.4);
+      case 3: return ln('M29 36L73 49', T, 2.6) + p('M52 40C57 38 64 39 66 42C67 50 63 54 59 54C54 54 51 48 52 40Z', '#23202b', 2);
+      case 4: return ln('M62 35L57 57', '#a83a3a', 2.4) + ln('M58.5 40L64 42M57.5 47L62.5 49M56 53L60.5 54.5', '#a83a3a', 1.8);
+      case 5: return par(ln('M33 54L41 56', '#d9453f', 3) + ln('M34 59.500L40 60.5', '#d9453f', 3)) + ln('M50 32V39', '#d9453f', 3);
+      case 6: return p('M29 53C38 49 62 49 71 53C70 67 62 74 50 74C38 74 30 67 29 53Z', '#4a4754') + par(c(38, 64, 5, '#8b8f9c', 2)) + ln('M46 60H54M46 64H54M46 68H54', T, 1.6);
+      case 7: return '<circle cx="59.5" cy="46" r="7.6" fill="#dff3ff" fill-opacity=".35" stroke="#c98a12" stroke-width="3"/>' + ln('M66 50C70 58 69 66 66 76', '#c98a12', 1.8);
+      case 8: return par(['35 54', '38.5 56', '36 58'].map(function (q) { var a = q.split(' '); return c(a[0], a[1], 1.1, '#a5522f', 0); }).join(''));
+    }
+    return '';
+  }
+  function chapeu(n, k) {
+    var e = esc(k, -.35), l = esc(k, .3);
+    switch (n) {
+      case 1: return p('M31 31C35 18 43 5 62 2C58 11 65 20 69 31Z', k) + p('M31 27C42 32 58 32 68 27L69.5 33C58 38 42 38 30.5 33Z', '#ffcf24', 2) + p('M12 35C24 28 76 28 88 35C84 42 16 42 12 35Z', k) + estrela(50, 18, 4.6, '#ffe21f');
+      case 2: return p('M16 86C8 42 22 5 50 5C78 5 92 42 84 86C80 84 74 80 69 76C78 58 76 27 50 25C24 27 22 58 31 76C26 80 20 84 16 86Z', k) + ln('M26 34C31 22 40 15 50 14', l, 2.4);
+      case 3: return p('M50 18C44 8 52 0 66 2C62 6 64 10 72 12C66 18 58 20 50 18Z', k) + p('M24 50C21 10 79 10 76 50L75 62L66 60V41H55V54L50 60L45 54V41H34V60L25 62Z', '#c3cad6') + ln('M50 17V40', '#8d95a5', 2.6) + ln('M31 30C33 25 37 22 41 21', '#fff', 2.4);
+      case 4: return p('M29 33L24 11L37 21L50 6L63 21L76 11L71 33C58 29 42 29 29 33Z', '#ffcf24') + c(50, 24, 3, '#d9453f', 1.8) + c(37, 27, 2, '#2f6fe0', 1.6) + c(63, 27, 2, '#2f6fe0', 1.6);
+      case 5: return p('M30 32C29 11 41 8 50 13C59 8 71 11 70 32Z', k) + p('M30 26C42 30 58 30 70 26V33H30Z', e, 2) + p('M12 34C26 27 74 27 88 34C78 41 22 41 12 34Z', k);
+      case 6: return p('M10 34C14 12 34 4 50 8C66 4 86 12 90 34C72 27 28 27 10 34Z', '#2a2633') + ln('M14 31C30 24 70 24 86 31', '#ffcf24', 2.4) + p('M50 11C56 11 58 15 56.5 18.500V21.500H43.500V18.500C42 15 44 11 50 11Z', '#fff', 1.6) + c(47.4, 16.4, 1.4, T, 0) + c(52.6, 16.4, 1.4, T, 0);
+      case 7: return '<circle cx="50" cy="43" r="36" fill="#bfe8ff" fill-opacity=".22" stroke="' + T + '" stroke-width="6.5"/><circle cx="50" cy="43" r="36" fill="none" stroke="#f2f4f8" stroke-width="2.6"/>' + ln('M24 32C27 24 32 19 39 16', '#fff', 3.6) + c(20, 27, 0, '#fff', 0);
+      case 8: return '<path d="M24 46C19 8 81 8 76 46" fill="none" stroke="' + T + '" stroke-width="8"/><path d="M24 46C19 8 81 8 76 46" fill="none" stroke="' + k + '" stroke-width="3.6"/>' + par(p('M17 40C17 36 28 35 29 39V55C28 59 17 58 17 54Z', k) + ln('M22 43V51', l, 2.4));
+      case 9: return ln('M26 34C34 24 66 24 74 34', '#2d6b4a', 4) + [[27, 34, '#e0559b'], [38, 27, '#ffcf24'], [50, 25, '#fff'], [62, 27, '#d9453f'], [73, 34, '#8fd3ff']].map(function (q) { var o = ''; for (var i = 0; i < 5; i++) { var a = i * 1.2566 - 1.57; o += c((q[0] + 3.7 * Math.cos(a)).toFixed(1), (q[1] + 3.7 * Math.sin(a)).toFixed(1), 2.9, q[2], 1.6); } return o + c(q[0], q[1], 2.3, q[2] === '#ffcf24' ? '#f07f2a' : '#ffe21f', 1.2); }).join('');
+      case 10: return p('M26 37C23 11 77 11 74 37C60 32 40 32 26 37Z', k) + ln('M50 17V30', e, 2) + p('M46 33C62 29 84 30 93 39C82 43 62 41 46 37Z', e) + c(50, 16, 2.2, e, 1.6);
+      case 11: return p('M73 34L87 28L84 38L90 46L74 40Z', e, 2.2) + p('M25 41C27 14 73 14 75 41C60 33 40 33 25 41Z', k) + [[37, 27], [50, 23], [63, 27], [44, 32.5], [57, 32.5]].map(function (q) { return c(q[0], q[1], 1.5, '#fff', 0); }).join('');
+    }
+    return '';
+  }
+  function ler(cod) {
+    if (!/^\d{1,2}(\.\d{1,2}){11}$/.test(cod || '')) return null;
+    return cod.split('.').map(function (x, i) { return Number(x) % P[i][1].length; });
+  }
+  function svg(v) {
+    var s = PELE[v[1]], h = CAB[v[3]], k = COR[v[8]], ch = v[9], cobre = [1, 2, 3, 5, 6, 7, 10, 11].indexOf(ch) >= 0, cb = v[2];
+    if (cobre && [2, 3, 5, 7].indexOf(cb) >= 0) cb = cb === 5 && ch !== 7 ? 11 : cb === 5 ? 1 : 1; /* cabelo alto não atravessa o chapéu */
+    var hd = cabeca(v[0], s), tr = v[2] === 5 && cobre && ch !== 2 && ch !== 7 ? atras(11, h) : (cobre && v[2] === 7) || ch === 2 && [9, 11].indexOf(v[2]) >= 0 ? '' : v[2] === 5 && cobre ? '' : atras(v[2], h);
+    var chifre = v[0] === 4 && ch !== 7 && ch !== 3 ? par(p('M33 30C25 27 20 18 24 6C30 9 32 16 42 24Z', '#5a4a52') + ln('M26 14L30 14M27.5 20L33 19', '#8d7a84', 1.8)) : '';
+    var mb = v[10] === 6;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="q"><rect width="100" height="100" rx="24"/></clipPath></defs><g clip-path="url(#q)"><rect width="100" height="100" fill="' + FUN[v[11]] + '"/><path d="M50 -10L112 26V74L50 110L-12 74V26Z M50 6L12 72H88Z" fill="#fff" fill-opacity=".14" fill-rule="evenodd"/>' +
+      tr + (ch === 2 ? '' : hd[0]) + p('M41 62V78C44 84 56 84 59 78V62Z', esc(s, -.18)) + roupa(v[7], k) + hd[1] + barba(v[6], h, s) + nariz(v[0], s) + (mb ? '' : boca(v[0], v[5]) + bigode(v[6], h)) + olhos(v[0], v[4], v[2] === 0 && v[6] === 0 ? T : h === '#f4f1ea' ? '#cfc8bb' : h, s) + rosto(v[10], k) + frente(v[0] === 6 && cb && !cobre && cb !== 3 ? cb : cb, h) + chifre + chapeu(ch, k) +
+      '</g><rect x="1.8" y="1.8" width="96.4" height="96.4" rx="22.5" fill="none" stroke="' + T + '" stroke-width="3.6"/></svg>';
+  }
+  /* Sem avatar montado: um dado com as iniciais e uma cor fixa para cada nome. */
+  function dado(nome) {
+    var pt = String(nome || '?').replace(/^(Mestre|Mestra)\s+/i, '').trim().split(/\s+/), n = 0, i, t = (pt[0] || '?').charAt(0) + (pt.length > 1 ? pt[pt.length - 1].charAt(0) : '');
+    for (i = 0; i < String(nome).length; i++) n = (n * 31 + String(nome).charCodeAt(i)) % 997;
+    var k = ['#5b1fa3', '#d9453f', '#2f6fe0', '#1f8a52', '#c4591a', '#b83a7d', '#127c86', '#7a4a2a'][n % 8];
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="1.8" y="1.8" width="96.4" height="96.4" rx="22.5" fill="' + esc(k, .72) + '" stroke="' + T + '" stroke-width="3.6"/><g stroke="' + T + '" stroke-width="2.8" stroke-linejoin="round"><path d="M50 10L85 30V70L50 90L15 70V30Z" fill="' + k + '"/><path d="M50 10L24 66H76ZM15 30L24 66L50 90L76 66L85 30" fill="' + esc(k, .16) + '"/></g><text x="50" y="59" font-family="Nunito,Verdana,sans-serif" font-weight="900" font-size="25" fill="#fff" stroke="' + T + '" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">' + t.toUpperCase().replace(/[&<>]/g, '') + '</text></svg>';
+  }
+  var guardados = {};
+  function url(cod, nome) {
+    var v = ler(cod), k = v ? v.join('.') : 'd:' + nome;
+    if (!guardados[k]) guardados[k] = URL.createObjectURL(new Blob([v ? svg(v) : dado(nome)], { type: 'image/svg+xml' }));
+    return guardados[k];
+  }
+  var PADRAO = { 3: 6, 4: 9, 5: 10, 6: 7, 7: 11 };
+  function sortear() {
+    var r = function (n) { return Math.floor(Math.random() * n); }, v = P.map(function (x) { return r(x[1].length); });
+    v[1] = PADRAO[v[0]] !== undefined && Math.random() < .7 ? PADRAO[v[0]] : r(6);
+    if (Math.random() < .55) v[6] = 0; if (Math.random() < .35) v[9] = 0; if (Math.random() < .55) v[10] = 0; if (Math.random() < .6) v[4] = 0;
+    if (FUN[v[11]] === COR[v[8]]) v[11] = (v[11] + 1) % FUN.length;
+    return v;
+  }
+  return { P: P, ler: ler, svg: svg, dado: dado, url: url, sortear: sortear, pele: PADRAO };
+})();
+
+/* Imagem do avatar. lista = avatares da mesa (id do usuário -> código). */
+function avImg(cod, nome, cls, foto) { return '<img class="av ' + (cls || '') + '" src="' + (foto && (!cod || cod === 'foto') ? esc(foto) : AV.url(cod, nome)) + '" alt="">'; }
+function avDe(uid, nome, cls) { var r = S.sala.r; return avImg(r.avatares[uid], nome, cls, uid === r.uidMestre ? r.imagens.foto : ''); }
 
 /* ---------- campos e validação de contato ---------- */
 var DDDS = '11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' ');
@@ -512,14 +716,14 @@ function camposSenha() {
 }
 function sairLocal(msg) { S.token = ''; S.eu = null; S.d = null; guarda('rpgday', null); fechar(); telaLogin(msg || (PAGINA === 'login' ? '' : null)); }
 function topo(sub) {
-  return '<header class="topo"><span class="logo" role="img" aria-label="RPG-DAY"></span><div style="flex:1;min-width:0"><b>' + esc(S.eu.nome) + '</b><div class="peq" style="opacity:.85">' + sub + '</div></div><button class="bt m" data-a="minhaSenha">Senha</button><button class="bt m" data-a="sair">Sair</button></header>';
+  return '<header class="topo"><span class="logo" role="img" aria-label="RPG-DAY"></span><button class="meuav" data-a="avatar" title="Mudar meu avatar" aria-label="Mudar meu avatar">' + avImg(S.eu.avatar, S.eu.nome, 'm', S.sala && S.eu.perfil === 'mestre' ? S.sala.r.imagens.foto : '') + '</button><div style="flex:1;min-width:0"><b>' + esc(S.eu.nome) + '</b><div class="peq" style="opacity:.85">' + sub + '</div></div><button class="bt m" data-a="minhaSenha">Senha</button><button class="bt m" data-a="sair">Sair</button></header>';
 }
 async function entrar() {
   if (S.eu.trocar) return telaSenha();
   app.innerHTML = '<div class="carga">Rolando iniciativa...</div>';
   try {
     if (S.eu.perfil === 'admin') { await recarregar(); }
-    else await abrirSala('');
+    else { await abrirSala(''); if (S.sala && !S.eu.avatar && !guarda('rpgday-av-' + S.eu.uid) && !(S.eu.perfil === 'mestre' && S.sala.r.imagens.foto)) { guarda('rpgday-av-' + S.eu.uid, '1'); montarAvatar(true); } }
   } catch (e) { if (S.eu) app.innerHTML = '<div class="carga">' + esc(e.message) + '<br><br><button class="bt" data-a="recomecar">Tentar de novo</button></div>'; }
 }
 
@@ -549,8 +753,8 @@ function pub(p) { return (S.d.link || '') + '?p=' + p; }
 function jog(id) { return S.d.jogadores.find(function (j) { return j.id === id; }); }
 /* Todo mundo que está em mesa: mestres e jogadores, com a situação da presença. */
 function pessoas() {
-  return ativas().map(function (m) { return { mestre: 1, id: m.id, nome: nomeMestre(m), whats: m.whats, presenca: m.presenca, chave: m.chave, m: m }; })
-    .concat(S.d.jogadores.filter(function (j) { return j.status === 'Alocado'; }).map(function (j) { return { mestre: 0, id: j.id, nome: j.nome, whats: j.whats, presenca: j.presenca, chave: j.chave, m: mesaId(j.mesaId) }; }));
+  return ativas().map(function (m) { return { mestre: 1, id: m.id, nome: nomeMestre(m), whats: m.whats, avatar: m.avatar, presenca: m.presenca, chave: m.chave, m: m }; })
+    .concat(S.d.jogadores.filter(function (j) { return j.status === 'Alocado'; }).map(function (j) { return { mestre: 0, id: j.id, nome: j.nome, whats: j.whats, avatar: j.avatar, presenca: j.presenca, chave: j.chave, m: mesaId(j.mesaId) }; }));
 }
 function naoVao() { return pessoas().filter(function (p) { return p.presenca === 'Nao'; }); }
 function presTag(p) { return p === 'Sim' ? '<span class="tag ok">Confirmou</span>' : p === 'Nao' ? '<span class="tag ruim">Avisou que não vai</span>' : p === 'Pendente' ? '<span class="tag aviso">Não respondeu</span>' : '<span class="tag neutra">Ainda não perguntamos</span>'; }
@@ -565,7 +769,7 @@ function abaPresenca() {
       return '<section class="caixa"><h3>Mesa ' + n2(m.numero) + ' - ' + esc(m.sistema) + '</h3>' + l.map(function (p) {
         var t = 'Olá, ' + p.nome + '! Aqui é da organização do ' + S.d.config.nomeEvento + '. Você confirma a sua presença na Mesa ' + n2(m.numero) + ' (' + m.sistema + ')?' + (p.chave ? ' Responda por este link: ' + pub('presenca') + '&c=' + p.chave : '');
         var a = function (v, tx, c) { return '<button class="bt m ' + (c || '') + '" data-a="presAdm" data-m="' + p.mestre + '" data-v="' + v + '">' + tx + '</button>'; };
-        return '<div class="arq" data-id="' + p.id + '"><div><b>' + esc(p.nome) + '</b>' + (p.mestre ? ' <span class="tag">Quem mestra</span>' : '') + ' ' + presTag(p.presenca) + '</div>' + (p.presenca === 'Sim' ? '' : '<a class="bt m" href="' + esc(linkWa(p.whats, t)) + '">WhatsApp</a>') + (p.presenca !== 'Sim' ? a('Sim', 'Confirmou') : '') + (p.presenca !== 'Nao' ? a('Nao', 'Não vai') : p.mestre ? '' : '<button class="bt m perigo" data-a="mover" data-v="desistiu">Liberar a vaga</button>') + '</div>';
+        return '<div class="arq" data-id="' + p.id + '">' + avImg(p.avatar, p.nome) + '<div><b>' + esc(p.nome) + '</b>' + (p.mestre ? ' <span class="tag">Quem mestra</span>' : '') + ' ' + presTag(p.presenca) + '</div>' + (p.presenca === 'Sim' ? '' : '<a class="bt m" href="' + esc(linkWa(p.whats, t)) + '">WhatsApp</a>') + (p.presenca !== 'Sim' ? a('Sim', 'Confirmou') : '') + (p.presenca !== 'Nao' ? a('Nao', 'Não vai') : p.mestre ? '' : '<button class="bt m perigo" data-a="mover" data-v="desistiu">Liberar a vaga</button>') + '</div>';
       }).join('') + '</section>';
     }).join('') || '<p class="vazio">Ninguém nesta lista.</p>');
 }
@@ -630,7 +834,7 @@ function abaMesas() {
   var at = ativas();
   return '<div class="linha entre"><h2>Mesas</h2><button class="bt p" data-a="novaMesa">Adicionar mesa</button></div>' + (at.length ? '<div class="mesas">' + at.map(function (m) {
     var o = ocup(m.id), st = o >= Number(m.maxJog) ? '<span class="tag ok">Lotada</span>' : o >= Number(m.minJog) ? '<span class="tag ok">Já pode jogar</span>' : '<span class="tag aviso">Faltam ' + (m.minJog - o) + ' para o mínimo</span>';
-    return '<article class="mesa" data-id="' + m.id + '"><div><span class="num">Mesa ' + n2(m.numero) + '</span>' + (S.d.naoLidas[m.id] ? ' <span class="tag aviso">' + S.d.naoLidas[m.id] + (S.d.naoLidas[m.id] === 1 ? ' mensagem nova' : ' mensagens novas') + '</span>' : '') + '<h3>' + esc(m.sistema) + '</h3><p class="peq">' + esc(nomeMestre(m)) + '</p></div>' + contatoHtml(m) + dados(o, Number(m.minJog), Number(m.maxJog)) + '<div class="linha" style="gap:6px"><span class="peq"><b>' + o + '</b> de ' + m.maxJog + ((S.d.filas[m.id] || []).length ? ', ' + S.d.filas[m.id].length + ' na espera' : '') + '</span>' + st + selosTxt(m) + '</div>' +
+    return '<article class="mesa" data-id="' + m.id + '"><div><span class="num">Mesa ' + n2(m.numero) + '</span>' + (S.d.naoLidas[m.id] ? ' <span class="tag aviso">' + S.d.naoLidas[m.id] + (S.d.naoLidas[m.id] === 1 ? ' mensagem nova' : ' mensagens novas') + '</span>' : '') + '<h3>' + esc(m.sistema) + '</h3><p class="linha" style="gap:8px;padding-top:6px">' + avImg(m.avatar, nomeMestre(m)) + '<b class="peq">' + esc(nomeMestre(m)) + '</b></p></div>' + contatoHtml(m) + dados(o, Number(m.minJog), Number(m.maxJog)) + '<div class="linha" style="gap:6px"><span class="peq"><b>' + o + '</b> de ' + m.maxJog + ((S.d.filas[m.id] || []).length ? ', ' + S.d.filas[m.id].length + ' na espera' : '') + '</span>' + st + selosTxt(m) + '</div>' +
       '<div class="linha fim"><button class="bt m p" data-a="verSala">Abrir página</button><button class="bt m" data-a="editarMesa">Editar</button><button class="bt m" data-a="novaSenha">Nova senha</button><button class="bt m perigo" data-a="removerMesa">Remover</button></div></article>';
   }).join('') + '</div>' : '<p class="vazio">Nenhuma mesa ainda. Aceite um mestre ou adicione uma mesa manualmente.</p>');
 }
@@ -664,7 +868,7 @@ function respHtml(j) {
     (j.status === 'Desistiu' ? '' : j.respStatus === 'Confirmado' ? '<button class="lk peq" data-a="resp" data-v="Pendente">Desfazer</button>' : '<button class="bt m p" data-a="resp" data-v="Confirmado">Responsável autorizou</button><button class="bt m perigo" data-a="resp" data-v="Negado">Não autorizou</button>') + '</div>';
 }
 function cartaoJogador(j) {
-  var m = j.mesaId && mesaId(j.mesaId), h = '<article class="reg" data-id="' + j.id + '"><div class="linha entre"><h3>' + esc(j.nome) + '</h3><span class="tag ' + (j.status === 'Alocado' ? 'ok' : j.status === 'Desistiu' ? 'neutra' : 'aviso') + '">' + (m ? 'Mesa ' + n2(m.numero) + ' - ' + esc(m.sistema) : j.status) + '</span></div>' + contatoHtml(j) + respHtml(j) + (j.status === 'Desistiu' && j.desistiuPor ? '<p class="peq quebra">Cancelada ' + (j.desistiuPor === 'jogador' ? 'pelo próprio jogador' : 'pela organização') + ' em ' + quando(j.desistiuEm) + (j.desistencia ? '. Motivo: ' + esc(j.desistencia) : '.') + '</p>' : '');
+  var m = j.mesaId && mesaId(j.mesaId), h = '<article class="reg" data-id="' + j.id + '"><div class="linha entre"><div class="linha" style="flex-wrap:nowrap;min-width:0">' + avImg(j.avatar, j.nome, 'm') + '<h3>' + esc(j.nome) + '</h3></div><span class="tag ' + (j.status === 'Alocado' ? 'ok' : j.status === 'Desistiu' ? 'neutra' : 'aviso') + '">' + (m ? 'Mesa ' + n2(m.numero) + ' - ' + esc(m.sistema) : j.status) + '</span></div>' + contatoHtml(j) + respHtml(j) + (j.status === 'Desistiu' && j.desistiuPor ? '<p class="peq quebra">Cancelada ' + (j.desistiuPor === 'jogador' ? 'pelo próprio jogador' : 'pela organização') + ' em ' + quando(j.desistiuEm) + (j.desistencia ? '. Motivo: ' + esc(j.desistencia) : '.') + '</p>' : '');
   var trava = j.menor === 'sim' && j.respStatus !== 'Confirmado';
   if (j.status === 'Aguardando' && j.fila.length) h += '<p><span class="tag aviso">Lista de espera</span> <span class="peq">' + j.fila.map(function (i) { var x = mesaId(i); return ((S.d.filas[i] || []).indexOf(j.id) + 1) + 'º da Mesa ' + n2(x && x.numero); }).join(', ') + '. ' + ({ Sim: '<b>Aceita ir para outra mesa.</b>', Nao: 'Prefere continuar esperando.', Perguntado: 'Perguntamos se pode ser outra mesa, ainda sem resposta.' }[j.filaResp] || 'Prefere esperar esta vaga.') + '</span></p>';
   if (j.status === 'Aguardando') {
@@ -759,6 +963,33 @@ function previa() {
 }
 document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.jog) previa(); });
 
+/* ---------- montar avatar ---------- */
+var MA = { v: null, parte: 0 }, CORES = [1, 3, 8, 11];
+function montarAvatar(primeira) {
+  MA.v = AV.ler(S.eu.avatar) || AV.sortear(); MA.parte = 0; MA.primeira = primeira === true;
+  var foto = S.eu.perfil === 'mestre' && S.sala && S.sala.r.imagens.foto;
+  abrir('<div class="pilha"><h2>' + (MA.primeira ? 'Monte o seu avatar' : 'Meu avatar') + '</h2><p>Ele aparece na conversa e na lista da mesa. Dá para mudar quando quiser, tocando nele no topo da página.</p><div class="monta"><div class="ver"><img id="avVer" alt="Como está ficando"><button class="bt m" data-a="avSortear">Sortear</button></div><div><div class="partes" role="tablist" id="avPartes"></div><div class="opav" id="avOps"></div></div></div>' +
+    '<div class="linha"><button class="bt p" data-a="avSalvar">Usar este avatar</button>' + (foto ? '<button class="bt" data-a="avFoto">Usar minha foto</button>' : '') + '<button class="bt" data-a="fechar">' + (MA.primeira ? 'Depois' : 'Cancelar') + '</button></div></div>');
+  pintarAvatar(true);
+}
+function pintarAvatar(abas) {
+  var i = MA.parte, u = function (v) { return AV.url(v.join('.')); };
+  $('#avVer').src = u(MA.v);
+  if (abas) $('#avPartes').innerHTML = AV.P.map(function (p, n) { return '<button role="tab" data-a="avParte" data-v="' + n + '" aria-selected="' + (n === i) + '">' + p[0] + '</button>'; }).join('');
+  $('#avOps').innerHTML = AV.P[i][1].map(function (o, n) {
+    var at = ' data-a="avOp" data-v="' + n + '" aria-pressed="' + (MA.v[i] === n) + '"';
+    if (CORES.indexOf(i) >= 0) return '<button class="cor"' + at + ' style="background:' + o + '" aria-label="' + AV.P[i][0] + ', opção ' + (n + 1) + '"></button>';
+    var v = MA.v.slice(); v[i] = n; if (i === 0) v[1] = peleDa(n);
+    return '<button' + at + '><img src="' + u(v) + '" alt="">' + o + '</button>';
+  }).join('');
+}
+/* Trocar de raça sugere a pele típica; volta a um tom humano se a pessoa sair dela. */
+function peleDa(r) { var h = AV.pele, a = MA.v[1]; return h[r] !== undefined ? (MA.v[0] === r ? a : h[r]) : a < 6 ? a : MA.v[0] === r ? a : 2; }
+async function salvarAvatar(cod) {
+  var e = await api('avatar', { avatar: cod }); S.eu.avatar = e.avatar; fechar(); toast('Avatar salvo!');
+  if (S.sala) { S.sala.r.avatares[S.eu.uid] = e.avatar; await abrirSala(S.sala.id); } else if (S.d) telaAdmin();
+}
+
 /* ---------- página da mesa (mestre, jogador e admin) ---------- */
 var tChat = null;
 var FUNDOS = {};
@@ -768,7 +999,7 @@ async function mostrarFundo(id) {
   var e = $('#imgFundo'); if (S.sala !== s || !e || !FUNDOS[id]) return;
   e.className = 'fundo'; e.style.backgroundImage = 'url("' + FUNDOS[id] + '")';
 }
-var VISUAL = [['foto', 'Sua foto', 'Aparece ao lado do nome da mesa.'], ['fundo', 'Fundo da mesa', 'Fica atrás da página. Melhor na horizontal.'], ['logoSistema', 'Logo do sistema', 'Também sai na inscrição e no catálogo.'], ['logoProjeto', 'Logo do seu projeto', 'Também sai na inscrição e no catálogo.']];
+var VISUAL = [['foto', 'Sua foto', 'Aparece no lugar do seu avatar.'], ['fundo', 'Fundo da mesa', 'Fica atrás da página. Melhor na horizontal.'], ['logoSistema', 'Logo do sistema', 'Também sai na inscrição e no catálogo.'], ['logoProjeto', 'Logo do seu projeto', 'Também sai na inscrição e no catálogo.']];
 /* Logo do evento: usa a última conhecida na hora e confere com o servidor em seguida. */
 function aplicarLogo(u) {
   var h = document.documentElement; h.classList.remove('sem-logo');
@@ -815,6 +1046,7 @@ document.addEventListener('change', async function (e) {
   try {
     var dados = await reduzir(a, tipo); s.r.imagens = await api('mesa.imagem', { mesaId: s.id, tipo: tipo, dados: dados });
     if (tipo === 'fundo') FUNDOS[s.r.imagens.fundo] = dados;
+    if (tipo === 'foto' && S.eu.perfil === 'mestre') { S.eu.avatar = (await api('avatar', { avatar: 'foto' })).avatar; s.r.avatares[S.eu.uid] = 'foto'; } /* quem envia foto quer aparecer com ela */
     toast('Imagem salva.');
   } catch (x) { toast(x.message, true); }
   if (S.sala === s && dlg.open) telaVisual();
@@ -840,13 +1072,13 @@ async function abrirSala(id) {
   S.sala = { id: r.mesa.id, r: r, versao: '', espera: 10000 };
   var m = r.mesa, lk = function (u, t, c) { return u ? '<a class="bt m ' + (c || '') + '" href="' + esc(u) + '">' + t + '</a>' : ''; };
   app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel">' + (adm ? '<div><button class="lk" data-a="aba" data-v="mesas">Voltar para as mesas</button></div>' : '') +
-    '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + (r.imagens.foto ? '<img class="avatar" src="' + esc(r.imagens.foto) + '" alt="Foto de ' + esc(m.mestre) + '">' : '') + '<div><span class="num" style="font:400 24px Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
+    '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + '<span title="' + esc(m.mestre) + '">' + avDe(r.uidMestre, m.mestre, 'g') + '</span>' + '<div><span class="num" style="font:400 24px Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
     '<div class="linha">' + lk(r.discord, 'Servidor do Discord', 'p') + '<span class="tag">No Discord, entre na sala Mesa ' + n2(m.numero) + '</span>' + lk(m.linkVtt, 'Abrir ' + esc(m.plataforma)) + lk(m.linkGrupo, 'Grupo da mesa', 'pop') + lk(r.grupoAvisos, 'Grupo de avisos') + lk(r.grupoGeral, 'Grupo geral') + (r.gere ? '<button class="bt m" data-a="editarSala">Editar página</button><button class="bt m pop" data-a="visual">Fotos e logos</button>' : '') + '</div></div>' +
     (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' && S.eu.perfil === 'jogador' ? '<button class="bt m" data-a="desistir">Não vou poder ir</button>' : '') + '</div></div>' : '') +
     (r.gere && !m.linkGrupo ? '<div class="nota linha entre"><span><b>Tem um grupo da mesa?</b> Coloque o link e cada jogador novo já recebe o convite.</span><button class="bt m" data-a="editarSala">Colocar link do grupo</button></div>' : '') +
     (m.aviso ? '<div class="recado"><b>Recado do mestre</b>\n' + esc(m.aviso) + '</div>' : '') +
     '<div class="sala"><section class="caixa chat"><header><h3>Conversa da mesa</h3></header><div class="conv" id="conv" aria-live="polite" tabindex="0" aria-label="Mensagens"></div><form data-form="chat"><textarea name="texto" maxlength="1500" placeholder="Escreva para a mesa" aria-label="Mensagem"></textarea><button class="bt p">Enviar</button></form></section>' +
-    '<div class="pilha"><section class="caixa"><h3>Jogadores <span class="suave">' + r.jogadores.length + ' de ' + m.maxJog + '</span></h3>' + (r.jogadores.length ? r.jogadores.map(function (j) { return '<div class="arq"><div><b>' + esc(j.nome) + '</b>' + (j.whats ? '<br><span class="peq suave">' + fone(j.whats) + ' &middot; ' + esc(j.email) + '</span>' : '') + (j.idade ? '<br><span class="tag aviso">Menor: ' + esc(j.idade) + ' anos</span>' : '') + (j.presenca ? '<br>' + presTag(j.presenca) : '') + pedidoDe(r, j) + '</div>' + (j.whats ? '<a class="bt m" href="' + esc(linkWa(j.whats, 'Olá, ' + j.nome + '! Aqui é ' + (S.eu.perfil === 'mestre' ? m.mestre : 'da organização') + ', sobre a Mesa ' + n2(m.numero) + ' (' + m.sistema + ') do ' + r.evento + '.' + (m.linkGrupo ? ' Entre no grupo da mesa: ' + m.linkGrupo : ''))) + '">WhatsApp</a>' : '') + (S.eu.perfil === 'mestre' && !r.pedidos.some(function (p) { return p.jogadorId === j.id && p.status === 'Pendente'; }) ? '<button class="bt m" data-a="pedirRemocao" data-id="' + j.id + '">Pedir remoção</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Ninguém na mesa ainda.</p>') + '</section>' +
+    '<div class="pilha"><section class="caixa"><h3>Jogadores <span class="suave">' + r.jogadores.length + ' de ' + m.maxJog + '</span></h3>' + (r.jogadores.length ? r.jogadores.map(function (j) { return '<div class="arq">' + avDe(j.uid, j.nome, 'm') + '<div><b>' + esc(j.nome) + '</b>' + (j.whats ? '<br><span class="peq suave">' + fone(j.whats) + ' &middot; ' + esc(j.email) + '</span>' : '') + (j.idade ? '<br><span class="tag aviso">Menor: ' + esc(j.idade) + ' anos</span>' : '') + (j.presenca ? '<br>' + presTag(j.presenca) : '') + pedidoDe(r, j) + '</div>' + (j.whats ? '<a class="bt m" href="' + esc(linkWa(j.whats, 'Olá, ' + j.nome + '! Aqui é ' + (S.eu.perfil === 'mestre' ? m.mestre : 'da organização') + ', sobre a Mesa ' + n2(m.numero) + ' (' + m.sistema + ') do ' + r.evento + '.' + (m.linkGrupo ? ' Entre no grupo da mesa: ' + m.linkGrupo : ''))) + '">WhatsApp</a>' : '') + (S.eu.perfil === 'mestre' && !r.pedidos.some(function (p) { return p.jogadorId === j.id && p.status === 'Pendente'; }) ? '<button class="bt m" data-a="pedirRemocao" data-id="' + j.id + '">Pedir remoção</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Ninguém na mesa ainda.</p>') + '</section>' +
     '<section class="caixa"><div class="linha entre"><h3>PDFs e fichas</h3><button class="bt m" data-a="enviarArq">Enviar arquivo</button></div><div id="arqs"></div></section><section class="caixa pilha"><h3>Sinopse</h3><p class="quebra">' + esc(m.sinopse) + '</p></section>' + (orgHtml(r) ? '<section class="caixa pilha"><h3>Evento e organização</h3>' + orgHtml(r) + '</section>' : '') + '</div></div>' + apoioHtml(r.apoio, true) + rodapeSala() + '</main>';
   titulo(0); S.sala.ids = r.mensagens.map(function (x) { return x.id; });
   pintarChat(r.mensagens, true); if (!$('#novas')) r.lidoEm = ''; pintarArq(r.arquivos); agendar(1500); mostrarFundo(r.imagens.fundo);
@@ -855,7 +1087,7 @@ function pintarChat(ms, fim) {
   var c = $('#conv'); if (!c) return;
   var emb = fim || c.scrollHeight - c.scrollTop - c.clientHeight < 60;
   var lido = S.sala ? S.sala.r.lidoEm : '', nv = ms.filter(function (x) { return x.em > lido && x.autorId !== S.eu.uid; }), pri = lido && nv[0] && nv[0].id;
-  c.innerHTML = ms.length ? ms.map(function (x) { var eu = x.autorId === S.eu.uid; return (x.id === pri ? '<div class="novas" id="novas">' + nv.length + (nv.length === 1 ? ' mensagem nova' : ' mensagens novas') + '</div>' : '') + '<div class="bal ' + (eu ? 'eu ' : '') + x.perfil + '" data-id="' + x.id + '"><small><b>' + esc(eu ? 'Você' : x.autor) + (x.perfil === 'admin' && !eu ? ' (organização)' : '') + '</b><span>' + quando(x.em) + '</span>' + (eu || S.eu.perfil !== 'jogador' ? '<button data-a="apagarMsg">apagar</button>' : '') + '</small>' + esc(x.texto) + '</div>'; }).join('') : '<p class="suave" style="margin:auto">Ninguém falou nada ainda. Quebre o gelo!</p>';
+  c.innerHTML = ms.length ? ms.map(function (x) { var eu = x.autorId === S.eu.uid; return (x.id === pri ? '<div class="novas" id="novas">' + nv.length + (nv.length === 1 ? ' mensagem nova' : ' mensagens novas') + '</div>' : '') + '<div class="falou' + (eu ? ' eu' : '') + '">' + avDe(x.autorId, x.autor) + '<div class="bal ' + (eu ? 'eu ' : '') + x.perfil + '" data-id="' + x.id + '"><small><b>' + esc(eu ? 'Você' : x.autor) + (x.perfil === 'admin' && !eu ? ' (organização)' : '') + '</b><span>' + quando(x.em) + '</span>' + (eu || S.eu.perfil !== 'jogador' ? '<button data-a="apagarMsg">apagar</button>' : '') + '</small>' + esc(x.texto) + '</div></div>'; }).join('') : '<p class="suave" style="margin:auto">Ninguém falou nada ainda. Quebre o gelo!</p>';
   if (emb) c.scrollTop = c.scrollHeight;
   if (fim && $('#novas')) c.scrollTop = Math.max(0, $('#novas').offsetTop - c.offsetTop - 12);
 }
@@ -871,6 +1103,7 @@ async function buscarNovas() {
   try {
     var r = await api('mesa.novas', { mesaId: s.id, versao: s.versao, oculto: document.hidden });
     if (S.sala !== s) return;
+    if (r.avatares) s.r.avatares = r.avatares;
     if (r.mensagens && document.hidden) { if (!s.saiu) s.saiu = new Date().toISOString(); var nn = r.mensagens.filter(function (x) { return x.autorId !== S.eu.uid && s.ids && s.ids.indexOf(x.id) < 0; }).length; titulo(nn); pintarChat(r.mensagens); }
     if (r.mensagens && !document.hidden) { s.ids = r.mensagens.map(function (x) { return x.id; }); if (s.versao) s.espera = 10000; pintarChat(r.mensagens); pintarArq(r.arquivos); } else s.espera = Math.min(60000, s.espera * 1.35); /* conversa parada: consulta menos */
     s.versao = r.versao;
@@ -971,6 +1204,12 @@ document.addEventListener('submit', function (e) {
 var ACOES = {
   esqueci: function () { abrir('<form data-form="esqueci" class="pilha" novalidate><h2>Esqueci a senha</h2><p>Mandamos uma senha provisória para o e-mail do seu cadastro.</p>' + campo('login', 'Login ou e-mail', { obrig: 1, max: 120, v: ($('[name=login]') || {}).value, extra: 'autocapitalize="none"' }) + '<div class="linha"><button class="bt p">Enviar senha</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
   instalar: instalar,
+  avatar: function () { montarAvatar(); },
+  avParte: function (b) { MA.parte = Number(b.dataset.v); $$('#avPartes button').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pintarAvatar(); b.scrollIntoView({ block: 'nearest', inline: 'center' }); },
+  avOp: function (b) { var n = Number(b.dataset.v), i = MA.parte; if (i === 0) MA.v[1] = peleDa(n); MA.v[i] = n; pintarAvatar(); var x = $('#avOps [data-v="' + n + '"]'); if (x) x.focus({ preventScroll: true }); },
+  avSortear: function () { MA.v = AV.sortear(); pintarAvatar(); },
+  avSalvar: function () { return salvarAvatar(MA.v.join('.')); },
+  avFoto: function () { return salvarAvatar('foto'); },
   meulink: function () { abrir('<form data-form="meulink" class="pilha" novalidate><h2>Minha inscrição</h2><p>Para jogadores. Mandamos para o seu e-mail um link para acompanhar ou cancelar a inscrição, sem precisar de senha.</p>' + campo('email', 'E-mail do cadastro', { obrig: 1, max: 120, tipo: 'email', extra: 'autocomplete="email"' }) + '<div class="linha"><button class="bt p">Enviar link</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
   desistir: telaDesistir,
   desistVisto: async function (b, id) { await api('adm.desistVisto', { jogadorId: id }); await recarregar(); },
