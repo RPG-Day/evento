@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>RPG-DAY</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<meta name="apple-mobile-web-app-title" content="RPG-DAY">
 <meta name="theme-color" content="#5b1fa3">
 <script>
 /* Endereço do Apps Script (Implantar > Gerenciar implantações > URL do App da Web). */
@@ -75,6 +79,8 @@ input.ruim,textarea.ruim,select.ruim{border-color:var(--erro);background:var(--e
 .wl{display:flex;gap:12px;align-items:flex-start} .wl>input{width:22px;height:22px;margin-top:3px;accent-color:var(--roxo);flex:none} .wl>div{flex:1;min-width:0;display:grid;gap:8px}
 .nota{background:var(--roxo-claro);border-radius:10px;padding:14px 16px}
 .apoio{display:flex;gap:18px;align-items:center;flex-wrap:wrap} .apoio svg{width:168px;height:168px;flex:none;background:#fff;border:2px solid var(--tinta);border-radius:10px} .apoio>div{flex:1;min-width:210px}
+.rodape{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.passos{margin:0;padding-left:22px;display:grid;gap:8px}
 .novas{align-self:stretch;text-align:center;font-weight:800;font-size:14px;color:var(--barba);border-bottom:2px solid var(--barba);padding-bottom:4px}
 summary{cursor:pointer}
 .mel{position:absolute;left:-9999px}
@@ -425,6 +431,22 @@ function apoioHtml(a, fechado) {
   if (!a) return '';
   return fechado ? '<details class="caixa"><summary><b>Quer apoiar o evento?</b> <span class="suave">Opcional</span></summary><div style="padding-top:14px">' + apoioCorpo(a) + '</div></details>' : '<section class="caixa pilha"><h3>Quer apoiar o evento?</h3>' + apoioCorpo(a) + '</section>';
 }
+/* ---------- adicionar à tela inicial ---------- */
+var INSTALAR = null, UA = navigator.userAgent;
+var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(UA);
+var NO_APP = /FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(UA); /* navegador de dentro de outro app não deixa instalar */
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INSTALAR = e; });
+window.addEventListener('appinstalled', function () { INSTALAR = null; $$('[data-a=instalar]').forEach(function (b) { b.remove(); }); });
+function instalado() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function btInstalar(cls) { return API_URL && (IOS || ANDROID) && !instalado() ? '<button type="button" class="' + (cls || 'bt') + '" data-a="instalar">Adicionar à tela inicial</button>' : ''; }
+async function instalar() {
+  if (INSTALAR) { var e = INSTALAR; INSTALAR = null; e.prompt(); return; }
+  var ps = NO_APP ? ['Toque nos três pontinhos no canto da tela.', 'Escolha abrir no ' + (IOS ? 'Safari' : 'Chrome') + ' ou no navegador.', 'Lá, toque de novo em "Adicionar à tela inicial".'] :
+    IOS ? ['Toque no botão Compartilhar do navegador (um quadrado com uma seta para cima).', 'Role a lista e toque em "Adicionar à Tela de Início".', 'Toque em "Adicionar".'] :
+      ['Toque nos três pontinhos do navegador, no canto de cima.', 'Escolha "Adicionar à tela inicial" ou "Instalar app".', 'Confirme.'];
+  abrir('<div class="pilha"><h2>Adicionar à tela inicial</h2><ol class="passos">' + ps.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol><p class="peq suave">O RPG-DAY fica com um ícone, como um aplicativo. Na primeira vez pode pedir o login de novo.</p><div><button class="bt p" data-a="fechar">Entendi</button></div></div>');
+}
+function linkHtml(u) { return u ? '<section class="caixa pilha"><h3>Guarde este link</h3><p>Com ele você acompanha a sua inscrição ou cancela, se precisar. É só seu, não compartilhe.</p><div class="linha"><button class="bt p" data-a="copiar" data-v="' + esc(u) + '">Copiar meu link</button><a class="bt" href="' + esc(u) + '">Abrir</a></div></section>' : ''; }
 function orgHtml(r) {
   if (!r || (!r.grupoEvento && !(r.contatos || []).length)) return '';
   return (r.grupoEvento ? '<div><a class="bt p" href="' + esc(r.grupoEvento) + '">Entrar no grupo geral do evento</a><p class="dica">Opcional, aberto a mestres e jogadores.</p></div>' : '') +
@@ -455,20 +477,24 @@ function pintarEscolhas() {
   });
   $('#cont').innerHTML = '<b>' + n + (n === 1 ? ' mesa escolhida' : ' mesas escolhidas') + '</b><br><span class="peq suave">' + (n < e.min ? (e.min - n === 1 ? 'Falta 1' : 'Faltam ' + (e.min - n)) + ' para o mínimo' : n < e.max ? 'Pode escolher mais ' + (e.max - n) : 'Máximo atingido') + '</span>';
 }
-function sucesso(t, p, r) { app.innerHTML = capa({}, t, '') + '<main class="corpo"><section class="caixa pilha"><p>' + p + '</p>' + orgHtml(r) + '</section>' + apoioHtml(r && r.apoio) + '</main>'; scrollTo(0, 0); }
+function sucesso(t, p, r) { app.innerHTML = capa({}, t, '') + '<main class="corpo"><section class="caixa pilha"><p>' + p + '</p>' + orgHtml(r) + '</section>' + linkHtml(r && r.link) + (btInstalar() ? '<div>' + btInstalar() + '</div>' : '') + apoioHtml(r && r.apoio) + '</main>'; scrollTo(0, 0); }
 
 /* ---------- resposta de presença (link da mensagem, sem senha) ---------- */
+var COMBINE = '<p class="peq">Teve um imprevisto? Para deixar de mestrar, combine antes com a organização: há jogadores contando com a mesa.</p>';
 async function telaPresenca(r) {
   if (!r) { try { r = await api('publico.presenca', { chave: CHAVE }); } catch (x) { app.innerHTML = capa({}, 'Não deu para abrir', '') + '<main class="corpo"><p>' + esc(x.message) + '</p></main>'; return; } }
   var bt = function (v, t, c) { return '<button class="bt ' + c + '" data-a="responder" data-v="' + v + '">' + t + '</button>'; }, corpo;
   if (r.sobre === 'presenca') corpo = '<h2>' + esc(r.mesa) + '</h2><p>' + (r.mestre ? 'Você é quem mestra esta mesa.' : 'Com ' + esc(r.quem) + '.') + '<br><b>' + esc(r.data) + '</b></p>' +
-    (r.resposta === 'Sim' ? '<p class="tag ok" style="justify-self:start">Presença confirmada. Até lá!</p><div>' + bt('Nao', 'Mudou: não vou poder ir', 'perigo') + '</div>' :
+    (r.resposta === 'Sim' ? '<p class="tag ok" style="justify-self:start">Presença confirmada. Até lá!</p><div>' + (r.mestre ? '' : bt('desistir', 'Mudou: não vou poder ir', 'perigo')) + '</div>' + (r.mestre ? COMBINE : '') :
       r.resposta === 'Nao' ? '<p><span class="tag aviso">Você avisou que não vai.</span> A organização vai cuidar da sua ' + (r.mestre ? 'mesa' : 'vaga') + '. Obrigado por avisar!</p><div>' + bt('Sim', 'Mudou: vou, sim', 'p') + '</div>' :
-      '<p>Você vai participar?</p><div class="linha">' + bt('Sim', 'Confirmo presença', 'p') + bt('Nao', 'Não vou poder ir', 'perigo') + '</div>');
+      '<p>Você vai participar?</p><div class="linha">' + bt('Sim', 'Confirmo presença', 'p') + (r.mestre ? '' : bt('desistir', 'Não vou poder ir', 'perigo')) + '</div>' + (r.mestre ? COMBINE : ''));
   else if (r.sobre === 'fila') corpo = '<h2>Lista de espera</h2><p>A vaga ainda não abriu: ' + esc(r.mesa) + '.</p><p>' + (r.outras.length ? 'Das que você escolheu, ainda têm vaga: <b>' + r.outras.map(esc).join(', ') + '</b>.' : 'As outras que você escolheu também lotaram, mas podemos procurar uma com vaga.') + '</p>' +
     (r.resposta === 'Sim' ? '<p class="tag ok" style="justify-self:start">Combinado! Pode ser outra mesa.</p><div>' + bt('Nao', 'Mudei de ideia, prefiro esperar', '') + '</div>' : r.resposta === 'Nao' ? '<p class="tag aviso" style="justify-self:start">Você segue na lista de espera.</p><div>' + bt('Sim', 'Mudei de ideia, pode ser outra', 'p') + '</div>' :
       '<p>Podemos colocar você em outra mesa?</p><div class="linha">' + bt('Sim', 'Pode ser outra mesa', 'p') + bt('Nao', 'Prefiro esperar', '') + '</div>');
+  else if (r.cancelada) corpo = '<h2>Inscrição cancelada</h2><p>Obrigado por avisar! A sua vaga vai para outra pessoa. Se mudar de ideia, fale com a organização.</p>';
+  else if (r.podeDesistir) corpo = '<h2>Inscrição recebida</h2><p>' + (r.responsavel ? 'Estamos esperando a confirmação do seu responsável.' : 'A organização ainda vai definir a sua mesa. O aviso chega por e-mail e WhatsApp.') + '</p>';
   else corpo = '<p>Não há nada para responder agora. Se tiver dúvida, fale com a organização.</p>';
+  if (r.podeDesistir && r.sobre !== 'presenca') corpo += '<div>' + bt('desistir', 'Desistir do evento', 'perigo') + '</div>';
   app.innerHTML = capa(r, 'Olá, ' + esc(r.nome) + '!', esc(r.evento) + ', ' + esc(r.edicao) + 'ª edição') + '<main class="corpo"><section class="caixa pilha">' + corpo + '</section>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + (r.sobre === 'presenca' && r.resposta === 'Sim' ? apoioHtml(r.apoio, true) : '') + '</main>';
 }
 
@@ -476,7 +502,7 @@ async function telaPresenca(r) {
 function telaLogin(msg) {
   pararChat();
   app.innerHTML = '<main class="login"><form class="caixa pilha" data-form="login" novalidate><span class="logo" role="img" aria-label="RPG-DAY"></span>' + (msg ? '<p class="msgerro">' + esc(msg) + '</p>' : '') +
-    campo('login', 'Login ou e-mail', { obrig: 1, max: 120, extra: 'autocomplete="username" autocapitalize="none"' }) + campo('senha', 'Senha', { obrig: 1, max: 100, tipo: 'password', extra: 'autocomplete="current-password"' }) + '<button class="bt p">Entrar</button><button type="button" class="lk" data-a="esqueci">Esqueci a senha</button></form></main>';
+    campo('login', 'Login ou e-mail', { obrig: 1, max: 120, extra: 'autocomplete="username" autocapitalize="none"' }) + campo('senha', 'Senha', { obrig: 1, max: 100, tipo: 'password', extra: 'autocomplete="current-password"' }) + '<button class="bt p">Entrar</button><button type="button" class="lk" data-a="esqueci">Esqueci a senha</button><button type="button" class="lk" data-a="meulink">Acompanhar ou cancelar minha inscrição</button>' + btInstalar('bt') + '</form></main>';
 }
 function telaSenha() {
   app.innerHTML = '<main class="login"><form class="caixa pilha" data-form="senha" novalidate><h2>Crie sua senha</h2><p>Olá, ' + esc(S.eu.nome) + '! Troque a senha provisória para continuar.</p>' + camposSenha() + '<button class="bt p">Salvar senha</button></form></main>';
@@ -558,7 +584,7 @@ function pedidosAbertos() { return S.d.pedidos.filter(function (p) { return p.st
 function telaAdmin() {
   pararChat();
   var pm = S.d.mesas.filter(function (m) { return m.status === 'Pendente'; }).length, pj = S.d.jogadores.filter(function (j) { return j.status === 'Aguardando'; }).length, pw = S.d.whats.filter(function (w) { return w.status === 'Pendente'; }).length, pp = pedidosAbertos().length;
-  var abas = [['painel', 'Painel', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp], ['presenca', 'Presença', naoVao().length], ['whats', 'WhatsApp', pw], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
+  var abas = [['painel', 'Painel', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['whats', 'WhatsApp', pw], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
   var rol = $('.abas') ? $('.abas').scrollLeft : 0;
   app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="lk" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, whats: abaWhats, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
   $('.abas').scrollLeft = rol;
@@ -577,6 +603,7 @@ function abaPainel(pm, pj, pw) {
   var pr = S.d.jogadores.filter(function (j) { return j.status === 'Aguardando' && j.menor === 'sim' && j.respStatus === 'Pendente'; }).length, pp = pedidosAbertos().length, sc = at.filter(function (m) { return !m.classificacao; }).length;
   if (pp) pend.push([pp + (pp === 1 ? ' pedido' : ' pedidos') + ' de remoção de jogador para decidir.', 'jogadores', 'Ver pedidos']);
   var of = S.d.ofertas.length, nv = naoVao(); if (of) pend.push([of === 1 ? 'Abriu vaga para 1 pessoa da lista de espera.' : 'Abriu vaga para ' + of + ' pessoas da lista de espera.', 'jogadores', 'Aprovar']);
+  var ds = desistencias().length; if (ds) pend.push([ds === 1 ? '1 jogador desistiu.' : ds + ' jogadores desistiram.', 'jogadores', 'Ver']);
   if (nv.length) pend.push([(nv.length === 1 ? '1 pessoa avisou que não vai' : nv.length + ' pessoas avisaram que não vão') + (nv.some(function (p) { return p.mestre; }) ? ', <b>incluindo quem mestra</b>' : '') + '.', 'presenca', 'Resolver']);
   if (pr) pend.push([pr + (pr === 1 ? ' menor espera' : ' menores esperam') + ' a confirmação do responsável.', 'jogadores', 'Ver jogadores']);
   if (sc) pend.push([sc + (sc === 1 ? ' mesa está' : ' mesas estão') + ' sem classificação indicativa e não recebe menores.', 'mesas', 'Ver mesas']);
@@ -616,7 +643,12 @@ function abaJogadores() {
   var ls = js.filter(function (j) { return (S.filtroJ === 'Todos' || j.status === S.filtroJ) && (!q || (j.nome + ' ' + j.email + ' ' + j.whats).toLowerCase().indexOf(q) >= 0); });
   return '<div class="linha entre"><h2>Jogadores</h2><div class="linha"><button class="bt p" data-a="distribuir"' + (cont('Aguardando') ? '' : ' disabled') + '>Sugerir distribuição</button></div></div>' +
     '<div class="filtros">' + [['Aguardando', 'Aguardando'], ['Alocado', 'Em mesa'], ['Desistiu', 'Desistentes'], ['Todos', 'Todos']].map(function (f) { return '<button class="bt m" data-a="filtro" data-v="' + f[0] + '" aria-pressed="' + (S.filtroJ === f[0]) + '">' + f[1] + ' ' + (f[0] === 'Todos' ? js.length : cont(f[0])) + '</button>'; }).join('') + '<input type="search" id="buscaJ" placeholder="Nome, e-mail ou WhatsApp" aria-label="Buscar jogador" value="' + esc(S.busca) + '"></div>' +
-    pedidosHtml() + filaHtml() + '<div class="pilha" id="listaJ">' + (ls.map(cartaoJogador).join('') || '<p class="vazio">Nenhum jogador aqui.</p>') + '</div>';
+    pedidosHtml() + desistHtml() + filaHtml() + '<div class="pilha" id="listaJ">' + (ls.map(cartaoJogador).join('') || '<p class="vazio">Nenhum jogador aqui.</p>') + '</div>';
+}
+function desistencias() { return S.d.jogadores.filter(function (j) { return j.status === 'Desistiu' && j.desistiuPor === 'jogador' && j.desistVisto !== 'sim'; }); }
+function desistHtml() {
+  var l = desistencias(); if (!l.length) return '';
+  return '<section class="caixa"><h3>Desistências novas</h3>' + l.map(function (j) { return '<div class="arq" data-id="' + j.id + '"><div><b>' + esc(j.nome) + '</b> <span class="peq suave">' + quando(j.desistiuEm) + '</span>' + (j.desistencia ? '<br><span class="peq quebra">' + esc(j.desistencia) + '</span>' : '') + '</div><a class="bt m" href="' + linkWa(j.whats) + '">WhatsApp</a><button class="bt m p" data-a="desistVisto">Ok, vi</button></div>'; }).join('') + '</section>';
 }
 function pedidosHtml() {
   var ps = pedidosAbertos(); if (!ps.length) return '';
@@ -632,7 +664,7 @@ function respHtml(j) {
     (j.status === 'Desistiu' ? '' : j.respStatus === 'Confirmado' ? '<button class="lk peq" data-a="resp" data-v="Pendente">Desfazer</button>' : '<button class="bt m p" data-a="resp" data-v="Confirmado">Responsável autorizou</button><button class="bt m perigo" data-a="resp" data-v="Negado">Não autorizou</button>') + '</div>';
 }
 function cartaoJogador(j) {
-  var m = j.mesaId && mesaId(j.mesaId), h = '<article class="reg" data-id="' + j.id + '"><div class="linha entre"><h3>' + esc(j.nome) + '</h3><span class="tag ' + (j.status === 'Alocado' ? 'ok' : j.status === 'Desistiu' ? 'neutra' : 'aviso') + '">' + (m ? 'Mesa ' + n2(m.numero) + ' - ' + esc(m.sistema) : j.status) + '</span></div>' + contatoHtml(j) + respHtml(j);
+  var m = j.mesaId && mesaId(j.mesaId), h = '<article class="reg" data-id="' + j.id + '"><div class="linha entre"><h3>' + esc(j.nome) + '</h3><span class="tag ' + (j.status === 'Alocado' ? 'ok' : j.status === 'Desistiu' ? 'neutra' : 'aviso') + '">' + (m ? 'Mesa ' + n2(m.numero) + ' - ' + esc(m.sistema) : j.status) + '</span></div>' + contatoHtml(j) + respHtml(j) + (j.status === 'Desistiu' && j.desistiuPor ? '<p class="peq quebra">Cancelada ' + (j.desistiuPor === 'jogador' ? 'pelo próprio jogador' : 'pela organização') + ' em ' + quando(j.desistiuEm) + (j.desistencia ? '. Motivo: ' + esc(j.desistencia) : '.') + '</p>' : '');
   var trava = j.menor === 'sim' && j.respStatus !== 'Confirmado';
   if (j.status === 'Aguardando' && j.fila.length) h += '<p><span class="tag aviso">Lista de espera</span> <span class="peq">' + j.fila.map(function (i) { var x = mesaId(i); return ((S.d.filas[i] || []).indexOf(j.id) + 1) + 'º da Mesa ' + n2(x && x.numero); }).join(', ') + '. ' + ({ Sim: '<b>Aceita ir para outra mesa.</b>', Nao: 'Prefere continuar esperando.', Perguntado: 'Perguntamos se pode ser outra mesa, ainda sem resposta.' }[j.filaResp] || 'Prefere esperar esta vaga.') + '</span></p>';
   if (j.status === 'Aguardando') {
@@ -788,6 +820,10 @@ document.addEventListener('change', async function (e) {
   if (S.sala === s && dlg.open) telaVisual();
 });
 document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('label.bt')) { e.preventDefault(); e.target.click(); } });
+function rodapeSala() {
+  var p = S.eu.perfil; if (p === 'admin') return '';
+  return '<div class="rodape">' + btInstalar('bt m') + (p === 'jogador' ? '<button class="bt m perigo" data-a="desistir">Desistir do evento</button>' : '<span class="nota peq">Precisa deixar de mestrar? Combine com a organização.</span>') + '</div>';
+}
 function pedidoDe(r, j) {
   var p = r.pedidos.filter(function (x) { return x.jogadorId === j.id && x.status !== 'Aprovado'; }).pop();
   if (!p) return '';
@@ -798,7 +834,7 @@ async function abrirSala(id) {
   pararChat();
   var r = await api('mesa.abrir', { mesaId: id }), adm = S.eu.perfil === 'admin';
   if (r.semMesa) {
-    app.innerHTML = topo(S.eu.perfil === 'mestre' ? 'Mestre' : 'Jogador') + '<main class="painel"><h1>Sem mesa no momento</h1><p>Assim que a organização colocar você em uma mesa, ela aparece aqui.' + (r.contato ? ' Dúvidas: ' + esc(r.contato) : '') + '</p>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + '<div><button class="bt" data-a="recomecar">Verificar de novo</button></div></main>'; return;
+    app.innerHTML = topo(S.eu.perfil === 'mestre' ? 'Mestre' : 'Jogador') + '<main class="painel"><h1>Sem mesa no momento</h1><p>Assim que a organização colocar você em uma mesa, ela aparece aqui.' + (r.contato ? ' Dúvidas: ' + esc(r.contato) : '') + '</p>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + '<div><button class="bt" data-a="recomecar">Verificar de novo</button></div>' + rodapeSala() + '</main>'; return;
   }
   if (adm) S.aba = 'sala';
   S.sala = { id: r.mesa.id, r: r, versao: '', espera: 10000 };
@@ -806,12 +842,12 @@ async function abrirSala(id) {
   app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel">' + (adm ? '<div><button class="lk" data-a="aba" data-v="mesas">Voltar para as mesas</button></div>' : '') +
     '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + (r.imagens.foto ? '<img class="avatar" src="' + esc(r.imagens.foto) + '" alt="Foto de ' + esc(m.mestre) + '">' : '') + '<div><span class="num" style="font:400 24px Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
     '<div class="linha">' + lk(r.discord, 'Servidor do Discord', 'p') + '<span class="tag">No Discord, entre na sala Mesa ' + n2(m.numero) + '</span>' + lk(m.linkVtt, 'Abrir ' + esc(m.plataforma)) + lk(m.linkGrupo, 'Grupo da mesa', 'pop') + lk(r.grupoAvisos, 'Grupo de avisos') + lk(r.grupoGeral, 'Grupo geral') + (r.gere ? '<button class="bt m" data-a="editarSala">Editar página</button><button class="bt m pop" data-a="visual">Fotos e logos</button>' : '') + '</div></div>' +
-    (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' ? '<button class="bt m" data-a="minhaPresenca" data-v="Nao">Não vou poder ir</button>' : '') + '</div></div>' : '') +
+    (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' && S.eu.perfil === 'jogador' ? '<button class="bt m" data-a="desistir">Não vou poder ir</button>' : '') + '</div></div>' : '') +
     (r.gere && !m.linkGrupo ? '<div class="nota linha entre"><span><b>Tem um grupo da mesa?</b> Coloque o link e cada jogador novo já recebe o convite.</span><button class="bt m" data-a="editarSala">Colocar link do grupo</button></div>' : '') +
     (m.aviso ? '<div class="recado"><b>Recado do mestre</b>\n' + esc(m.aviso) + '</div>' : '') +
     '<div class="sala"><section class="caixa chat"><header><h3>Conversa da mesa</h3></header><div class="conv" id="conv" aria-live="polite" tabindex="0" aria-label="Mensagens"></div><form data-form="chat"><textarea name="texto" maxlength="1500" placeholder="Escreva para a mesa" aria-label="Mensagem"></textarea><button class="bt p">Enviar</button></form></section>' +
     '<div class="pilha"><section class="caixa"><h3>Jogadores <span class="suave">' + r.jogadores.length + ' de ' + m.maxJog + '</span></h3>' + (r.jogadores.length ? r.jogadores.map(function (j) { return '<div class="arq"><div><b>' + esc(j.nome) + '</b>' + (j.whats ? '<br><span class="peq suave">' + fone(j.whats) + ' &middot; ' + esc(j.email) + '</span>' : '') + (j.idade ? '<br><span class="tag aviso">Menor: ' + esc(j.idade) + ' anos</span>' : '') + (j.presenca ? '<br>' + presTag(j.presenca) : '') + pedidoDe(r, j) + '</div>' + (j.whats ? '<a class="bt m" href="' + esc(linkWa(j.whats, 'Olá, ' + j.nome + '! Aqui é ' + (S.eu.perfil === 'mestre' ? m.mestre : 'da organização') + ', sobre a Mesa ' + n2(m.numero) + ' (' + m.sistema + ') do ' + r.evento + '.' + (m.linkGrupo ? ' Entre no grupo da mesa: ' + m.linkGrupo : ''))) + '">WhatsApp</a>' : '') + (S.eu.perfil === 'mestre' && !r.pedidos.some(function (p) { return p.jogadorId === j.id && p.status === 'Pendente'; }) ? '<button class="bt m" data-a="pedirRemocao" data-id="' + j.id + '">Pedir remoção</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Ninguém na mesa ainda.</p>') + '</section>' +
-    '<section class="caixa"><div class="linha entre"><h3>PDFs e fichas</h3><button class="bt m" data-a="enviarArq">Enviar arquivo</button></div><div id="arqs"></div></section><section class="caixa pilha"><h3>Sinopse</h3><p class="quebra">' + esc(m.sinopse) + '</p></section>' + (orgHtml(r) ? '<section class="caixa pilha"><h3>Evento e organização</h3>' + orgHtml(r) + '</section>' : '') + '</div></div>' + apoioHtml(r.apoio, true) + '</main>';
+    '<section class="caixa"><div class="linha entre"><h3>PDFs e fichas</h3><button class="bt m" data-a="enviarArq">Enviar arquivo</button></div><div id="arqs"></div></section><section class="caixa pilha"><h3>Sinopse</h3><p class="quebra">' + esc(m.sinopse) + '</p></section>' + (orgHtml(r) ? '<section class="caixa pilha"><h3>Evento e organização</h3>' + orgHtml(r) + '</section>' : '') + '</div></div>' + apoioHtml(r.apoio, true) + rodapeSala() + '</main>';
   titulo(0); S.sala.ids = r.mensagens.map(function (x) { return x.id; });
   pintarChat(r.mensagens, true); if (!$('#novas')) r.lidoEm = ''; pintarArq(r.arquivos); agendar(1500); mostrarFundo(r.imagens.fundo);
 }
@@ -844,7 +880,16 @@ async function buscarNovas() {
 document.addEventListener('visibilitychange', function () { if (!document.hidden && S.sala) { titulo(0); S.sala.espera = 10000; S.sala.versao = ''; agendar(300); } else if (S.sala) agendar(60000); });
 
 /* ---------- formulários ---------- */
+function telaDesistir() {
+  abrir('<form data-form="desistir" class="pilha" novalidate><h2>Desistir do evento?</h2><p>A sua inscrição é cancelada na hora e a vaga vai para outra pessoa. ' + (S.eu ? 'Você também perde o acesso à página da mesa. ' : '') + 'Para voltar, só falando com a organização, e a mesa pode já estar cheia.</p>' + campo('motivo', 'Quer contar o motivo? (opcional)', { linhas: 3, max: 500, dica: 'Só a organização vê.' }) + '<div class="linha"><button class="bt perigo">Desistir do evento</button><button type="button" class="bt p" data-a="fechar">Continuar inscrito</button></div></form>');
+}
 var FORMS = {
+  desistir: async function (f) {
+    var d = lerForm(f), r;
+    if (S.eu) { r = await api('mesa.desistir', d); pararChat(); S.token = ''; S.eu = null; guarda('rpgday', null); fechar(); sucesso('Inscrição cancelada', 'Obrigado por avisar! A sua vaga vai para outra pessoa. Se mudar de ideia, fale com a organização.', r); return; }
+    r = await api('publico.desistir', { chave: CHAVE, motivo: d.motivo }); fechar(); await telaPresenca(r); scrollTo(0, 0);
+  },
+  meulink: async function (f) { var d = validar(f); if (!d) return; await api('publico.meulink', { email: d.email }); abrir('<div class="pilha"><h2>Veja o seu e-mail</h2><p>Se houver uma inscrição de jogador com este e-mail, o link chega em alguns minutos. Olhe também a caixa de spam.</p><p>É mestre? Fale direto com a organização.</p><div><button class="bt p" data-a="fechar">Entendi</button></div></div>'); },
   esqueci: async function (f) { var d = validar(f); if (!d) return; await api('esqueci', { login: d.login }); abrir('<div class="pilha"><h2>Veja o seu e-mail</h2><p>Se este cadastro existir, a senha provisória chega em alguns minutos. Olhe também a caixa de spam.</p><p>Ela vale por 6 horas, e o sistema pede uma senha nova quando você entrar.</p><div><button class="bt p" data-a="fechar">Entendi</button></div></div>'); },
   novaEdicao: async function (f) {
     var d = validar(f); if (!d) return; if (d.palavra.toUpperCase() !== 'ENCERRAR') return ruim(f, 'palavra', 'Escreva ENCERRAR.');
@@ -925,7 +970,11 @@ document.addEventListener('submit', function (e) {
 /* ---------- cliques ---------- */
 var ACOES = {
   esqueci: function () { abrir('<form data-form="esqueci" class="pilha" novalidate><h2>Esqueci a senha</h2><p>Mandamos uma senha provisória para o e-mail do seu cadastro.</p>' + campo('login', 'Login ou e-mail', { obrig: 1, max: 120, v: ($('[name=login]') || {}).value, extra: 'autocapitalize="none"' }) + '<div class="linha"><button class="bt p">Enviar senha</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
-  responder: async function (b) { var r = await api('publico.responder', { chave: CHAVE, resposta: b.dataset.v }); await telaPresenca(r); scrollTo(0, 0); },
+  instalar: instalar,
+  meulink: function () { abrir('<form data-form="meulink" class="pilha" novalidate><h2>Minha inscrição</h2><p>Para jogadores. Mandamos para o seu e-mail um link para acompanhar ou cancelar a inscrição, sem precisar de senha.</p>' + campo('email', 'E-mail do cadastro', { obrig: 1, max: 120, tipo: 'email', extra: 'autocomplete="email"' }) + '<div class="linha"><button class="bt p">Enviar link</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
+  desistir: telaDesistir,
+  desistVisto: async function (b, id) { await api('adm.desistVisto', { jogadorId: id }); await recarregar(); },
+  responder: async function (b) { if (b.dataset.v === 'desistir') return telaDesistir(); var r = await api('publico.responder', { chave: CHAVE, resposta: b.dataset.v }); await telaPresenca(r); scrollTo(0, 0); },
   minhaPresenca: async function (b) { if (b.dataset.v === 'Nao' && !await confirmar('Não vai poder ir?', 'A organização é avisada e cuida da sua ' + (S.eu.perfil === 'mestre' ? 'mesa' : 'vaga') + '.', 'Não vou poder ir', true)) return; await api('mesa.presenca', { resposta: b.dataset.v }); toast('Resposta salva.'); await abrirSala(S.sala.id); },
   filaOk: async function (b, id) { await api('adm.fila', { jogadorId: id, mesaId: b.dataset.v, aprovar: true }); toast('Entrada aprovada! Mensagens na fila.'); await recarregar(); },
   filaTirar: async function (b, id) { if (!await confirmar('Tirar desta lista de espera?', 'A pessoa perde o lugar e esta mesa sai das escolhas dela. A inscrição continua.', 'Tirar da lista', true)) return; await api('adm.fila', { jogadorId: id, mesaId: b.dataset.v }); await recarregar(); },
