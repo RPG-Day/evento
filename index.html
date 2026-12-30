@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#5b1fa3">
 <script>
 /* Endereço do Apps Script (Implantar > Gerenciar implantações > URL do App da Web). */
-window.SITE_V = 'd7d55ee340';
+window.SITE_V = '6e45bb71d1';
 window.API_URL = 'https://script.google.com/macros/s/AKfycbwrDW8m1RWVQsuKuorBo6XR9DPvq0y5vAeaBLxpTIZKtKWFLJzZG7wV9yN-Zo5jbLEE6g/exec';
 </script>
 <style>
@@ -169,6 +169,7 @@ table{border-collapse:collapse;width:100%;font-size:15px} th,td{text-align:left;
 .recado{background:#fff3b0;border:2px solid var(--tinta);border-radius:12px;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
 
 .bt.trava{background:#e9e6ee;color:#5d5668;border-color:#b9b2c6;cursor:not-allowed}
+.noticia+.noticia{border-top:1.5px solid var(--linha);padding-top:14px} .noticia h4{font-size:18px;margin:0}
 .pebloco{border-top:1.5px solid var(--linha);padding-top:14px}
 dialog{border:3px solid var(--tinta);border-radius:14px;padding:22px;width:min(640px,calc(100vw - 24px));max-height:92vh;overflow:auto;color:var(--tinta)} dialog::backdrop{background:#1d1522b0}
 #toast{width:max-content;max-width:min(440px,calc(100vw - 32px));position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;max-width:min(520px,92vw);pointer-events:none}
@@ -769,7 +770,8 @@ async function telaPresenca(r) {
   else if (r.podeDesistir) corpo = '<h2>Inscrição recebida</h2><p>' + (r.responsavel ? 'Estamos esperando a confirmação do seu responsável.' : 'A organização ainda vai definir a sua mesa. O aviso chega por e-mail e WhatsApp.') + '</p>';
   else corpo = '<p>Não há nada para responder agora. Se tiver dúvida, fale com a organização.</p>';
   if (r.podeDesistir && r.sobre !== 'presenca') corpo += '<div>' + bt('desistir', 'Desistir do evento', 'perigo') + '</div>';
-  app.innerHTML = capa(r, 'Olá, ' + esc(r.nome) + '!', esc(r.evento) + ', ' + esc(r.edicao) + 'ª edição') + '<main class="corpo"><section class="caixa pilha">' + corpo + '</section>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + (r.cancelada ? '' : divulgarHtml(r.divulgar)) + (r.sobre === 'presenca' && r.resposta === 'Sim' ? apoioHtml(r.apoio, true) : '') + '</main>';
+  NOT = { l: r.noticias || [], visto: guarda('rpgday-not') || '' };
+  app.innerHTML = capa(r, 'Olá, ' + esc(r.nome) + '!', esc(r.evento) + ', ' + esc(r.edicao) + 'ª edição') + '<main class="corpo"><section class="caixa pilha">' + corpo + '</section>' + noticiasHtml() + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + (r.cancelada ? '' : divulgarHtml(r.divulgar)) + (r.sobre === 'presenca' && r.resposta === 'Sim' ? apoioHtml(r.apoio, true) : '') + '</main>'; avisarNoticias();
 }
 
 /* ---------- login ---------- */
@@ -885,9 +887,9 @@ function pedidosAbertos() { return S.d.pedidos.filter(function (p) { return p.st
 function telaAdmin() {
   pararChat(); guardarRascunhos();
   var pm = S.d.mesas.filter(function (m) { return m.status === 'Pendente'; }).length, pj = S.d.jogadores.filter(function (j) { return j.status === 'Aguardando'; }).length, pw = S.d.whats.filter(function (w) { return w.status === 'Pendente'; }).length, pp = pedidosAbertos().length;
-  var abas = [['painel', 'Painel', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['bots', 'Bots', filaBots().length], ['whats', 'WhatsApp', pw], ['usuarios', 'Usuários', 0], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
+  var abas = [['painel', 'Painel', 0], ['noticias', 'Notícias', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['bots', 'Bots', filaBots().length], ['whats', 'WhatsApp', pw], ['usuarios', 'Usuários', 0], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
   var rol = $('.abas') ? $('.abas').scrollLeft : 0;
-  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, bots: abaBots, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
+  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, bots: abaBots, noticias: abaNoticias, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
   $('.abas').scrollLeft = rol;
   if (S.aba === 'whats') pintarSel();
   if (S.aba === 'config') porRascunhos();
@@ -937,6 +939,43 @@ function abaMesas() {
     return '<article class="mesa" data-id="' + m.id + '"><div><span class="num">Mesa ' + n2(m.numero) + '</span>' + (S.d.naoLidas[m.id] ? ' <span class="tag aviso">' + S.d.naoLidas[m.id] + (S.d.naoLidas[m.id] === 1 ? ' mensagem nova' : ' mensagens novas') + '</span>' : '') + '<h3>' + esc(m.sistema) + '</h3><p class="linha" style="gap:8px;padding-top:6px">' + avImg(m.avatar, nomeMestre(m)) + '<b class="peq">' + esc(nomeMestre(m)) + '</b></p></div>' + contatoHtml(m) + dados(o, Number(m.minJog), Number(m.maxJog)) + '<div class="linha" style="gap:6px"><span class="peq"><b>' + o + '</b> de ' + m.maxJog + ((S.d.filas[m.id] || []).length ? ', ' + S.d.filas[m.id].length + ' na espera' : '') + '</span>' + st + selosTxt(m) + '</div>' +
       '<div class="linha fim"><button class="bt m p" data-a="verSala">Abrir página</button><button class="bt m" data-a="editarMesa">Editar</button><button class="bt m" data-a="novaSenha">Nova senha</button><button class="bt m perigo" data-a="removerMesa">Remover</button></div></article>';
   }).join('') + '</div>' : '<p class="vazio">Nenhuma mesa ainda. Aceite um mestre ou adicione uma mesa manualmente.</p>');
+}
+/* ---------- notícias do evento ---------- */
+var NOT = { l: [], visto: '' };
+function comLinks(t) { return esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, function (u) { return '<a href="' + u + '">' + u + '</a>'; }); }
+function notItem(n) { return '<article class="noticia"><h4>' + esc(n.titulo) + (n.em > NOT.visto ? ' <span class="tag aviso">Nova</span>' : '') + '</h4><p class="peq suave">' + quando(n.em) + '</p><p class="quebra" style="white-space:pre-line">' + comLinks(n.texto) + '</p></article>'; }
+/* Mostra a mais recente e as que a pessoa ainda não leu; o resto fica recolhido. */
+function noticiasHtml() {
+  var l = NOT.l; if (!l.length) return '<div id="noticias" hidden></div>';
+  var k = Math.max(1, l.filter(function (n) { return n.em > NOT.visto; }).length), velhas = l.slice(k);
+  return '<section class="caixa pilha" id="noticias"><h3>Notícias do evento</h3>' + l.slice(0, k).map(notItem).join('') + (velhas.length ? '<details data-k="notVelhas"><summary class="peq">Ver anteriores: ' + velhas.length + '</summary><div class="pilha" style="padding-top:12px">' + velhas.map(notItem).join('') + '</div></details>' : '') + '</section>';
+}
+function pintarNoticias() { var e = $('#noticias'); if (e) e.outerHTML = noticiasHtml(); }
+/* Abre as novas na frente da tela uma vez. Quem está digitando não é interrompido. */
+function avisarNoticias() {
+  var nv = NOT.l.filter(function (n) { return n.em > NOT.visto; }), at = document.activeElement;
+  if (!nv.length || document.hidden || dlg.open || NOT.avisou === nv[0].id + nv[0].em) return;
+  NOT.avisou = nv[0].id + nv[0].em; /* uma vez por notícia, mesmo que a pessoa feche sem marcar como lida */
+  if (at && /^(TEXTAREA|INPUT|SELECT)$/.test(at.tagName)) return toast('Notícia nova do evento no topo da página.');
+  abrir('<div class="pilha"><h2>' + (nv.length === 1 ? 'Notícia do evento' : 'Notícias do evento') + '</h2>' + nv.slice(0, 3).map(function (n) { return '<article class="noticia"><h4>' + esc(n.titulo) + '</h4><p class="peq suave">' + quando(n.em) + '</p><p class="quebra" style="white-space:pre-line">' + comLinks(n.texto) + '</p></article>'; }).join('') + (nv.length > 3 ? '<p class="peq suave">E mais ' + (nv.length - 3) + ' na sua página.</p>' : '') + '<div><button class="bt p" data-a="notLida">Ok, li</button></div></div>');
+}
+function notTexto(n) { return '*' + n.titulo + '*\n\n' + n.texto + '\n\n' + S.d.config.nomeEvento + ' ' + S.d.config.edicao + 'ª edição' + (S.d.link ? '\n' + S.d.link : ''); }
+var PARA = { todos: 'Mestres e jogadores', mestres: 'Só mestres', jogadores: 'Só jogadores' };
+function abaNoticias() {
+  var l = S.d.noticias || [];
+  return '<div class="linha entre"><h2>Notícias</h2><button class="bt p" data-a="novaNot">Nova notícia</button></div><p>A notícia abre na tela de mestres e jogadores e fica guardada na página deles. Quem está com a página aberta recebe em 1 ou 2 minutos.</p>' +
+    (l.length ? l.map(function (n) {
+      return '<article class="reg" data-id="' + n.id + '"><div><h3>' + esc(n.titulo) + '</h3><p class="linha" style="gap:6px;padding-top:6px"><span class="tag">' + PARA[n.para] + '</span><span class="tag neutra">' + quando(n.em) + '</span><span class="tag ' + (n.total && n.vistas === n.total ? 'ok' : 'neutra') + '">Lida por ' + n.vistas + ' de ' + n.total + '</span></p></div><p class="quebra" style="white-space:pre-line">' + comLinks(n.texto) + '</p><div class="linha"><button class="bt m" data-a="notGrupo">Mandar no WhatsApp</button><button class="bt m" data-a="editarNot">Editar</button><button class="bt m perigo" data-a="excluirNot">Excluir</button></div></article>';
+    }).join('') : '<p class="vazio">Nenhuma notícia publicada ainda.</p>');
+}
+function formNot(n) {
+  n = n || { para: 'todos' };
+  abrir('<form data-form="noticia" class="pilha" novalidate data-id="' + (n.id || '') + '"><h2>' + (n.id ? 'Editar notícia' : 'Nova notícia') + '</h2>' + campo('titulo', 'Título', { obrig: 1, max: 100, v: n.titulo }) + campo('texto', 'Notícia', { obrig: 1, max: 1500, linhas: 7, v: n.texto, dica: 'Links que começam com https:// ficam clicáveis.' }) +
+    '<label class="campo"><span>Quem vai ver</span><select name="para">' + Object.keys(PARA).map(function (k) { return '<option value="' + k + '"' + (k === n.para ? ' selected' : '') + '>' + PARA[k] + '</option>'; }).join('') + '</select></label>' +
+    (n.id ? '<label class="op"><input type="checkbox" name="avisar"><span><b>Avisar todo mundo de novo</b><span class="peq suave">Marque se a mudança for importante. Desmarcado, só corrige o texto.</span></span></label>' : '') + '<div class="linha"><button class="bt p">' + (n.id ? 'Salvar' : 'Publicar') + '</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>');
+}
+function telaGrupo(n, nova) {
+  abrir('<div class="pilha"><h2>' + (nova ? 'Notícia publicada!' : 'Mandar no WhatsApp') + '</h2><p>' + (nova ? 'Ela já está na página dos participantes. ' : '') + 'Mande também nos grupos, para chegar a quem não abrir o site.</p><p class="caixa quebra" style="white-space:pre-line;max-height:260px;overflow:auto">' + esc(notTexto(n)) + '</p><div class="linha"><a class="bt p" href="' + esc('https://wa.me/?text=' + encodeURIComponent(notTexto(n))) + '">Abrir WhatsApp</a><button class="bt" data-a="copiar" data-v="' + esc(notTexto(n)) + '">Copiar texto</button><button class="bt" data-a="fechar">Fechar</button></div></div>');
 }
 /* ---------- bots de música ---------- */
 function filaBots() { return ativas().filter(function (m) { return m.bot === 'Pendente'; }).sort(function (a, b) { return a.botEm < b.botEm ? -1 : a.botEm > b.botEm ? 1 : 0; }); }
@@ -1552,14 +1591,14 @@ function pedidoDe(r, j) {
 function pararChat() { clearTimeout(tChat); tChat = null; S.sala = null; }
 async function abrirSala(id) { pararChat(); montarSala(await api('mesa.abrir', { mesaId: id })); }
 function montarSala(r) {
-  pararChat(); var adm = S.eu.perfil === 'admin';
+  pararChat(); var adm = S.eu.perfil === 'admin'; NOT = { l: r.noticias || [], visto: r.notVisto || '' };
   if (r.semMesa) {
-    app.innerHTML = topo(S.eu.perfil === 'mestre' ? 'Mestre' : 'Jogador') + '<main class="painel"><h1>Sem mesa no momento</h1><p>Assim que a organização colocar você em uma mesa, ela aparece aqui.' + (r.contato ? ' Dúvidas: ' + esc(r.contato) : '') + '</p>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + '<div><button class="bt" data-a="recomecar">Verificar de novo</button></div>' + divulgarHtml(r.divulgar) + rodapeSala() + '</main>'; return;
+    app.innerHTML = topo(S.eu.perfil === 'mestre' ? 'Mestre' : 'Jogador') + '<main class="painel">' + noticiasHtml() + '<h1>Sem mesa no momento</h1><p>Assim que a organização colocar você em uma mesa, ela aparece aqui.' + (r.contato ? ' Dúvidas: ' + esc(r.contato) : '') + '</p>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + '<div><button class="bt" data-a="recomecar">Verificar de novo</button></div>' + divulgarHtml(r.divulgar) + rodapeSala() + '</main>'; avisarNoticias(); return;
   }
   if (adm) S.aba = 'sala';
   S.sala = { id: r.mesa.id, r: r, versao: '', espera: 10000 };
   var m = r.mesa, lk = function (u, t, c) { return u ? '<a class="bt m ' + (c || '') + '" href="' + esc(u) + '">' + t + '</a>' : ''; };
-  app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel"><div class="linha entre">' + (adm ? '<button class="bt m" data-a="aba" data-v="mesas">Voltar para as mesas</button>' : '<span class="tag">Atualizado às ' + horaCheia() + '</span>') + '<button class="bt m" data-a="atualizar">Atualizar agora</button></div>' +
+  app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel"><div class="linha entre">' + (adm ? '<button class="bt m" data-a="aba" data-v="mesas">Voltar para as mesas</button>' : '<span class="tag">Atualizado às ' + horaCheia() + '</span>') + '<button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + (adm ? '' : noticiasHtml()) +
     '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + '<span title="' + esc(m.mestre) + '">' + avDe(r.uidMestre, m.mestre, 'g') + '</span>' + '<div><span class="num" style="font:400 24px RPGOrdinal,Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
     '<div class="linha">' + lk(r.discord, 'Servidor do Discord', 'p') + '<span class="tag">No Discord, entre na sala Mesa ' + n2(m.numero) + '</span>' + lk(m.linkVtt, 'Abrir ' + esc(m.plataforma)) + lk(m.linkGrupo, 'Grupo da mesa', 'pop') + lk(r.grupoAvisos, 'Grupo de avisos') + lk(r.grupoGeral, 'Grupo geral') + (S.eu.perfil !== 'admin' ? (travada(r.divulgar) ? btTrava('Ajude a divulgar') : '<button class="bt m pop" data-a="ingresso">Meu ingresso</button><button class="bt m pop" data-a="irDivulgar">Ajude a divulgar</button>') : '') + (r.gere ? '<button class="bt m" data-a="editarSala">Editar página</button><button class="bt m pop" data-a="visual">Fotos e logos</button>' : '') + '</div></div>' +
     (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' && S.eu.perfil === 'jogador' ? '<button class="bt m" data-a="desistir">Não vou poder ir</button>' : '') + '</div></div>' : '') +
@@ -1569,7 +1608,7 @@ function montarSala(r) {
     '<div class="pilha"><section class="caixa"><h3>Jogadores <span class="suave">' + r.jogadores.length + ' de ' + m.maxJog + '</span></h3>' + (r.jogadores.length ? r.jogadores.map(function (j) { return '<div class="arq">' + avDe(j.uid, j.nome, 'm') + '<div><b>' + esc(j.nome) + '</b>' + (j.whats ? '<br><span class="peq suave">' + fone(j.whats) + ' &middot; ' + esc(j.email) + '</span>' : '') + (j.idade ? '<br><span class="tag aviso">Menor: ' + esc(j.idade) + ' anos</span>' : '') + (j.presenca ? '<br>' + presTag(j.presenca) : '') + pedidoDe(r, j) + '</div>' + (j.whats ? '<a class="bt m" href="' + esc(linkWa(j.whats, 'Olá, ' + j.nome + '! Aqui é ' + (S.eu.perfil === 'mestre' ? m.mestre : 'da organização') + ', sobre a Mesa ' + n2(m.numero) + ' (' + m.sistema + ') do ' + r.evento + '.' + (m.linkGrupo ? ' Entre no grupo da mesa: ' + m.linkGrupo : ''))) + '">WhatsApp</a>' : '') + (S.eu.perfil === 'mestre' && !r.pedidos.some(function (p) { return p.jogadorId === j.id && p.status === 'Pendente'; }) ? '<button class="bt m" data-a="pedirRemocao" data-id="' + j.id + '">Pedir remoção</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Ninguém na mesa ainda.</p>') + '</section>' +
     '<section class="caixa"><div class="linha entre"><h3>PDFs e fichas</h3><button class="bt m" data-a="enviarArq">Enviar arquivo</button></div><div id="arqs"></div></section><section class="caixa pilha"><h3>Sinopse</h3><p class="quebra">' + esc(m.sinopse) + '</p></section>' + botHtml(r.bot) + (orgHtml(r) ? '<section class="caixa pilha"><h3>Evento e organização</h3>' + orgHtml(r) + '</section>' : '') + '</div></div>' + divulgarHtml(r.divulgar) + apoioHtml(r.apoio, true) + rodapeSala() + '</main>';
   titulo(0); S.sala.ids = r.mensagens.map(function (x) { return x.id; });
-  pintarChat(r.mensagens, true); if (!$('#novas')) r.lidoEm = ''; pintarArq(r.arquivos); agendar(1500); mostrarFundo(r.imagens.fundo);
+  pintarChat(r.mensagens, true); if (!$('#novas')) r.lidoEm = ''; pintarArq(r.arquivos); agendar(1500); mostrarFundo(r.imagens.fundo); avisarNoticias();
 }
 function pintarChat(ms, fim) {
   var c = $('#conv'); if (!c) return;
@@ -1589,9 +1628,12 @@ function agendar(ms) { clearTimeout(tChat); tChat = setTimeout(buscarNovas, ms);
 async function buscarNovas() {
   var s = S.sala; if (!s) return;
   try {
-    var r = await api('mesa.novas', { mesaId: s.id, versao: s.versao, oculto: document.hidden });
+    var r = await api('mesa.novas', { mesaId: s.id, versao: s.versao, nv: s.r.nv, oculto: document.hidden });
     if (S.sala !== s) return;
     if (r.avatares) s.r.avatares = r.avatares;
+    if (r.nv) s.r.nv = r.nv;
+    if (r.noticias) { NOT.l = r.noticias; pintarNoticias(); }
+    avisarNoticias();
     if (r.mensagens && document.hidden) { if (!s.saiu) s.saiu = new Date().toISOString(); var nn = r.mensagens.filter(function (x) { return x.autorId !== S.eu.uid && s.ids && s.ids.indexOf(x.id) < 0; }).length; titulo(nn); pintarChat(r.mensagens); }
     if (r.mensagens && !document.hidden) { s.ids = r.mensagens.map(function (x) { return x.id; }); if (s.versao) s.espera = 10000; pintarChat(r.mensagens); pintarArq(r.arquivos); } else s.espera = Math.min(60000, s.espera * 1.35); /* conversa parada: consulta menos */
     s.versao = r.versao;
@@ -1667,6 +1709,7 @@ var FORMS = {
     await api('adm.config', d); f.dataset.sujo = ''; delete S.rasc[f.dataset.bloco]; toast('Salvo: ' + tit + '.');
     guardarRascunhos(); var nv = await api('adm.tudo'); S.d = nv; S.hora = new Date(); if (!S.sala) manterLugar(telaAdmin); },
   aceitar: async function (f) { var d = lerForm(f); d.id = f.dataset.id; await api('adm.aceitarMestre', d); fechar(); toast('Mestre aceito! E-mail gerado e WhatsApp na fila.'); await recarregar(); },
+  noticia: async function (f) { var d = validar(f); if (!d) return; d.id = f.dataset.id; var x = await api('adm.noticiaSalvar', d); fechar(); await recarregar(); if (!d.id || d.avisar) telaGrupo(S.d.noticias.find(function (n) { return n.id === x.id; }), true); else toast('Notícia corrigida.'); },
   bot: async function (f) { var d = validar(f); if (!d) return; d.id = f.dataset.id; var x = await api('adm.botSalvar', d); fechar(); toast(d.id ? 'Bot salvo.' : x.salvos === 1 ? 'Bot cadastrado.' : x.salvos + ' bots cadastrados.'); await recarregar(); },
   entrega: async function (f) { var d = validar(f); if (!d) return; await api('adm.botEntregar', { botId: f.dataset.bot || d.alvo, mesaId: f.dataset.mesa || d.alvo }); fechar(); toast('Bot entregue! Mensagem na fila do WhatsApp.'); await recarregar(); },
   semBot: async function (f) { var d = validar(f); if (!d) return; d.mesaId = f.dataset.id; await api('adm.botNegar', d); fechar(); toast('Mestre avisado. Mensagem na fila do WhatsApp.'); await recarregar(); },
@@ -1760,6 +1803,9 @@ var ACOES = {
   emails: async function () { var r = await api('adm.emails'); toast(r.enviados + ' e-mails enviados.'); await recarregar(); },
   aceitar: function (b, id) { var m = mesaId(id); abrir('<form data-form="aceitar" data-id="' + id + '" class="pilha"><h2>Aceitar ' + esc(nomeMestre(m)) + '</h2><p>' + esc(m.sistema) + '. O sistema cria a página, o login e a senha, manda o e-mail e deixa o WhatsApp pronto.</p><div class="grade g2">' + campo('numero', 'Número da mesa', { v: numLivre(), tipo: 'number' }) + '</div><div class="linha"><button class="bt p">Aceitar mesa</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
   recusar: async function (b, id) { if (await confirmar('Recusar esta mesa?', 'Uma mensagem educada fica pronta na fila do WhatsApp; você decide se envia. Dá para aceitar depois.', 'Recusar', true)) { await api('adm.recusarMestre', { id: id }); await recarregar(); } },
+  novaNot: function () { formNot(); }, editarNot: function (b, id) { formNot(S.d.noticias.find(function (n) { return n.id === id; })); }, notGrupo: function (b, id) { telaGrupo(S.d.noticias.find(function (n) { return n.id === id; })); },
+  excluirNot: async function (b, id) { if (!await confirmar('Excluir esta notícia?', 'Ela some da página de todos os participantes.', 'Excluir', true)) return; await api('adm.noticiaExcluir', { id: id }); toast('Notícia excluída.'); await recarregar(); },
+  notLida: async function () { var ate = NOT.l[0].em; NOT.visto = ate; fechar(); if (S.eu) await api('mesa.noticias', { ate: ate }); else guarda('rpgday-not', ate); },
   novoBot: function () { formBot(); }, editarBot: function (b, id) { formBot(S.d.bots.find(function (x) { return x.id === id; })); },
   darBot: function (b, id) { formEntrega({ mesa: id }); }, botMesa: function (b, id) { if (!ativas().some(function (m) { return m.bot !== 'Com bot'; })) return toast('Não há mesa ativa sem bot.', true); formEntrega({ bot: id }); },
   botTodos: async function () { if (!await confirmar('Distribuir os bots livres?', 'Vão por ordem de pedido, um para cada mesa. Cada mestre recebe uma mensagem na fila do WhatsApp.', 'Distribuir')) return; var x = await api('adm.botEntregar', { todos: true }); toast(x.entregues === 1 ? '1 bot entregue.' : x.entregues + ' bots entregues.'); await recarregar(); },
