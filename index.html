@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#5b1fa3">
 <script>
 /* Endereço do Apps Script (Implantar > Gerenciar implantações > URL do App da Web). */
+window.SITE_V = '729037c91c';
 window.API_URL = 'https://script.google.com/macros/s/AKfycbwrDW8m1RWVQsuKuorBo6XR9DPvq0y5vAeaBLxpTIZKtKWFLJzZG7wV9yN-Zo5jbLEE6g/exec';
 </script>
 <style>
@@ -794,6 +795,34 @@ async function entrar() {
 
 /* ---------- administração ---------- */
 async function recarregar() { S.d = await api('adm.tudo'); S.hora = new Date(); if (S.aba !== 'sala') telaAdmin(); }
+/* Guarda quais blocos estavam abertos e a rolagem, para redesenhar sem a pessoa se perder. */
+function chaveBloco(x) { var c = x.closest('[data-id]'); return c ? c.dataset.id : x.querySelector('summary').textContent.replace(/[\d().]/g, '').trim(); }
+function manterLugar(fn) {
+  var b = {}, y = scrollY; $$('details').forEach(function (x) { b[chaveBloco(x)] = x.open; });
+  fn(); $$('details').forEach(function (x) { var k = chaveBloco(x); if (k in b) x.open = b[k]; }); scrollTo(0, y);
+}
+function horaCheia() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+/* O F5 também traz a versão nova do site; o botão confere isso e recarrega sozinho quando precisa. */
+async function siteMudou() {
+  if (!window.SITE_V) return false;
+  try { var m = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/window\.SITE_V = '(\w+)'/); return !!m && m[1] !== window.SITE_V; } catch (e) { return false; }
+}
+async function atualizarTela(quieto) {
+  var s = S.sala, tx = s && $('[name=texto]'), novo = siteMudou();
+  if (!s && S.aba === 'config' && S.sujo) { if (!await confirmar('Atualizar sem salvar?', 'Você mudou algo nas configurações e ainda não salvou. Ao atualizar, essas mudanças se perdem.', 'Atualizar mesmo assim', true)) return; }
+  if (s) {
+    var r = await api('mesa.abrir', { mesaId: s.id }); if (S.sala !== s) return;
+    if (await novo && !(tx && tx.value.trim())) return location.reload();
+    if (S.sala !== s || (quieto && (dlg.open || (tx && tx.value.trim())))) return;
+    var t = tx ? tx.value : ''; manterLugar(function () { montarSala(r); }); if (t && $('[name=texto]')) $('[name=texto]').value = t;
+  } else {
+    var d = await api('adm.tudo');
+    if (await novo) { try { sessionStorage.setItem('rpgday-aba', S.aba); } catch (e) {} return location.reload(); }
+    if (S.sala) return;
+    S.d = d; S.hora = new Date(); manterLugar(telaAdmin);
+  }
+  if (!quieto) toast('Tudo atualizado às ' + horaCheia() + '.');
+}
 /* A cada 3 minutos busca novidades. Não redesenha com janela aberta, digitação em andamento ou configurações na tela. */
 function podeRedesenhar() { var f = document.activeElement; return !dlg.open && ['sala', 'config', 'catalogo'].indexOf(S.aba) < 0 && !(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox'); }
 async function autoAtualizar() {
@@ -801,13 +830,11 @@ async function autoAtualizar() {
   var antes = S.d;
   try {
     var d = await api('adm.tudo'); if (S.d !== antes || !podeRedesenhar()) return;
-    var abertos = $$('details[open]').map(function (x) { return x.closest('[data-id]').dataset.id; }), y = scrollY;
-    S.d = d; S.hora = new Date(); telaAdmin();
-    abertos.forEach(function (i) { var x = $('[data-id="' + i + '"] details'); if (x) x.open = true; }); scrollTo(0, y);
+    S.d = d; S.hora = new Date(); manterLugar(telaAdmin);
     var nm = d.mesas.length - antes.mesas.length, nj = d.jogadores.length - antes.jogadores.length, t = [];
     if (nm > 0) t.push(nm + (nm === 1 ? ' mestre novo' : ' mestres novos')); if (nj > 0) t.push(nj + (nj === 1 ? ' jogador novo' : ' jogadores novos'));
     if (t.length) toast('Chegou inscrição: ' + t.join(' e ') + '.');
-  } catch (e) {}
+  } catch (e) { console.warn('Atualização automática:', e.message); }
 }
 setInterval(autoAtualizar, 180000);
 function ocup(id) { return S.d.jogadores.filter(function (j) { return j.mesaId === id && j.status === 'Alocado'; }).length; }
@@ -851,11 +878,11 @@ function filaHtml() {
 }
 function pedidosAbertos() { return S.d.pedidos.filter(function (p) { return p.status === 'Pendente'; }); }
 function telaAdmin() {
-  pararChat();
+  pararChat(); S.sujo = false;
   var pm = S.d.mesas.filter(function (m) { return m.status === 'Pendente'; }).length, pj = S.d.jogadores.filter(function (j) { return j.status === 'Aguardando'; }).length, pw = S.d.whats.filter(function (w) { return w.status === 'Pendente'; }).length, pp = pedidosAbertos().length;
   var abas = [['painel', 'Painel', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['whats', 'WhatsApp', pw], ['usuarios', 'Usuários', 0], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
   var rol = $('.abas') ? $('.abas').scrollLeft : 0;
-  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="lk" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
+  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
   $('.abas').scrollLeft = rol;
   if (S.aba === 'whats') pintarSel();
   if (S.aba === 'usuarios') pintarSelU();
@@ -1447,16 +1474,16 @@ function pedidoDe(r, j) {
   return p.status === 'Pendente' ? '<br><span class="tag aviso">Remoção em análise pela organização</span>' : '<br><span class="peq suave">A organização decidiu manter na mesa.' + (p.resposta ? ' ' + esc(p.resposta) : '') + '</span>';
 }
 function pararChat() { clearTimeout(tChat); tChat = null; S.sala = null; }
-async function abrirSala(id) {
-  pararChat();
-  var r = await api('mesa.abrir', { mesaId: id }), adm = S.eu.perfil === 'admin';
+async function abrirSala(id) { pararChat(); montarSala(await api('mesa.abrir', { mesaId: id })); }
+function montarSala(r) {
+  pararChat(); var adm = S.eu.perfil === 'admin';
   if (r.semMesa) {
     app.innerHTML = topo(S.eu.perfil === 'mestre' ? 'Mestre' : 'Jogador') + '<main class="painel"><h1>Sem mesa no momento</h1><p>Assim que a organização colocar você em uma mesa, ela aparece aqui.' + (r.contato ? ' Dúvidas: ' + esc(r.contato) : '') + '</p>' + (orgHtml(r) ? '<section class="caixa pilha">' + orgHtml(r) + '</section>' : '') + '<div><button class="bt" data-a="recomecar">Verificar de novo</button></div>' + divulgarHtml(r.divulgar) + rodapeSala() + '</main>'; return;
   }
   if (adm) S.aba = 'sala';
   S.sala = { id: r.mesa.id, r: r, versao: '', espera: 10000 };
   var m = r.mesa, lk = function (u, t, c) { return u ? '<a class="bt m ' + (c || '') + '" href="' + esc(u) + '">' + t + '</a>' : ''; };
-  app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel">' + (adm ? '<div><button class="lk" data-a="aba" data-v="mesas">Voltar para as mesas</button></div>' : '') +
+  app.innerHTML = topo(adm ? 'Administração' : S.eu.perfil === 'mestre' ? 'Página do mestre' : 'Página do jogador') + '<main class="painel"><div class="linha entre">' + (adm ? '<button class="bt m" data-a="aba" data-v="mesas">Voltar para as mesas</button>' : '<span class="tag">Atualizado às ' + horaCheia() + '</span>') + '<button class="bt m" data-a="atualizar">Atualizar agora</button></div>' +
     '<div id="imgFundo"></div><div class="' + (r.imagens.fundo ? 'caixa ' : '') + 'pilha"><div class="linha entre"><div class="linha" style="gap:16px">' + '<span title="' + esc(m.mestre) + '">' + avDe(r.uidMestre, m.mestre, 'g') + '</span>' + '<div><span class="num" style="font:400 24px RPGOrdinal,Bangers,Impact,sans-serif;color:var(--roxo)">Mesa ' + n2(m.numero) + '</span><h1>' + esc(m.sistema) + '</h1><p>com ' + esc(m.mestre) + (r.data ? ' &middot; ' + esc(r.data) : '') + '</p></div></div><div class="logos">' + imgLogo(r.imagens.logoSistema, 'Logo do sistema') + imgLogo(r.imagens.logoProjeto, 'Logo do projeto do mestre') + selos(m) + '</div></div>' +
     '<div class="linha">' + lk(r.discord, 'Servidor do Discord', 'p') + '<span class="tag">No Discord, entre na sala Mesa ' + n2(m.numero) + '</span>' + lk(m.linkVtt, 'Abrir ' + esc(m.plataforma)) + lk(m.linkGrupo, 'Grupo da mesa', 'pop') + lk(r.grupoAvisos, 'Grupo de avisos') + lk(r.grupoGeral, 'Grupo geral') + (S.eu.perfil !== 'admin' ? '<button class="bt m pop" data-a="ingresso">Meu ingresso</button><button class="bt m pop" data-a="irDivulgar">Ajude a divulgar</button>' : '') + (r.gere ? '<button class="bt m" data-a="editarSala">Editar página</button><button class="bt m pop" data-a="visual">Fotos e logos</button>' : '') + '</div></div>' +
     (r.presenca ? '<div class="nota linha entre"><span>' + (r.presenca === 'Sim' ? '<b>Presença confirmada.</b> Até ' + esc(r.data) + '!' : r.presenca === 'Nao' ? '<b>Você avisou que não vai.</b> A organização já sabe.' : '<b>Você vai participar?</b> O jogo é em ' + esc(r.data) + '.') + '</span><div class="linha">' + (r.presenca !== 'Sim' ? '<button class="bt m p" data-a="minhaPresenca" data-v="Sim">Confirmo presença</button>' : '') + (r.presenca !== 'Nao' && S.eu.perfil === 'jogador' ? '<button class="bt m" data-a="desistir">Não vou poder ir</button>' : '') + '</div></div>' : '') +
@@ -1480,7 +1507,7 @@ function pintarChat(ms, fim) {
 function titulo(n) { document.title = (n ? '(' + n + ') ' : '') + 'RPG-DAY'; }
 function pintarArq(as) {
   var e = $('#arqs'); if (!e) return;
-  e.innerHTML = as.length ? as.map(function (a) { return '<div class="arq" data-id="' + a.id + '"><div><b>' + esc(a.nome) + '</b><br><span class="peq suave">' + esc(a.categoria) + ' &middot; ' + esc(a.autor) + ' &middot; ' + (a.tamanho > 1048576 ? (a.tamanho / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.ceil(a.tamanho / 1024) + ' KB') + (a.privado ? ' &middot; privado' : '') + '</span></div><button class="bt m" data-a="baixar">Baixar</button>' + (a.meu ? '<button class="bt m perigo" data-a="apagarArq">Apagar</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Nenhum arquivo ainda.</p>';
+  e.innerHTML = as.length ? as.map(function (a) { return '<div class="arq" data-id="' + a.id + '"><div><b>' + esc(a.nome) + '</b><br><span class="peq suave">' + esc(a.categoria) + ' &middot; ' + esc(a.autor) + ' &middot; ' + (a.tamanho > 1048576 ? (a.tamanho / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.ceil(a.tamanho / 1024) + ' KB') + (a.privado ? '</span><br><span class="tag aviso">' + (S.eu.perfil === 'jogador' ? 'Só você e o mestre veem' : 'Escondido dos outros jogadores') + '</span><span>' : '') + '</span></div><button class="bt m" data-a="baixar">Baixar</button>' + (a.meu ? '<button class="bt m perigo" data-a="apagarArq">Apagar</button>' : '') + '</div>'; }).join('') : '<p class="suave" style="padding-top:8px">Nenhum arquivo ainda.</p>';
 }
 function agendar(ms) { clearTimeout(tChat); tChat = setTimeout(buscarNovas, ms); }
 async function buscarNovas() {
@@ -1495,6 +1522,10 @@ async function buscarNovas() {
   } catch (e) { if (S.sala !== s) return; s.espera = 60000; }
   agendar(document.hidden ? 120000 : s.espera);
 }
+var SUMIU = 0;
+document.addEventListener('visibilitychange', function () { /* voltou depois de 3 minutos fora: traz jogadores, links e recados novos */
+  if (document.hidden) SUMIU = Date.now(); else if (SUMIU && Date.now() - SUMIU > 180000 && S.eu && !S.eu.trocar) { if (S.sala) atualizarTela(true).catch(function () {}); else autoAtualizar(); }
+});
 document.addEventListener('visibilitychange', function () { if (!document.hidden && S.sala) { titulo(0); S.sala.espera = 10000; S.sala.versao = ''; agendar(300); } else if (S.sala) agendar(60000); });
 
 /* ---------- formulários ---------- */
@@ -1580,7 +1611,7 @@ var FORMS = {
     if (a.size > S.sala.r.limiteMb * 1048576) return toast('O arquivo passa de ' + S.sala.r.limiteMb + ' MB.', true);
     var b = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('Não consegui ler o arquivo.')); }; r.readAsDataURL(a); });
     if (!b) return toast('O arquivo está vazio.', true);
-    pintarArq(await api('mesa.upload', { mesaId: S.sala.id, nome: a.name, mime: a.type, base64: b, categoria: $('[name=categoria]', f).value, privado: $('[name=privado]', f).checked })); fechar(); toast('Arquivo enviado.');
+    pintarArq(await api('mesa.upload', { mesaId: S.sala.id, nome: a.name, mime: a.type, base64: b, categoria: $('[name=categoria]', f).value, privado: $('[name=visib]:checked', f).value === 'privado' })); fechar(); toast('Arquivo enviado.');
   }
 };
 document.addEventListener('submit', function (e) {
@@ -1635,7 +1666,7 @@ var ACOES = {
   novaEdicao: function () { var e = S.d.config.edicao; abrir('<form data-form="novaEdicao" class="pilha" novalidate><h2>Encerrar a ' + esc(e) + 'ª edição</h2><p>O sistema guarda tudo em um arquivo no seu Drive e começa a edição seguinte do zero.</p><p><b>Saem do sistema:</b> mesas, mestres, jogadores, conversas e mensagens. Mestres e jogadores perdem o acesso.<br><b>Continuam:</b> administradores, logo, textos, contatos e links.</p>' + campo('palavra', 'Escreva ENCERRAR para continuar', { obrig: 1, max: 20, extra: 'autocomplete="off"' }) + campo('senha', 'Sua senha', { obrig: 1, max: 100, tipo: 'password', extra: 'autocomplete="current-password"' }) + '<div class="linha"><button class="bt perigo">Encerrar edição</button><button type="button" class="bt p" data-a="fechar">Cancelar</button></div></form>'); },
   fechar: fechar, recomecar: entrar, imprimir: async function () { await fontesTema(); window.print(); },
   aba: function (b) { S.aba = b.dataset.v; telaAdmin(); scrollTo(0, 0); },
-  atualizar: function () { return recarregar(); },
+  atualizar: async function () { await atualizarTela(); },
   copiar: function (b) { return copiar(b.dataset.v); },
   sair: async function () { try { await api('sair'); } catch (e) {} sairLocal(); },
   minhaSenha: function () { abrir('<form data-form="senha" class="pilha" novalidate><h2>Trocar senha</h2>' + camposSenha() + '<div class="linha"><button class="bt p">Salvar senha</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
@@ -1680,7 +1711,7 @@ var ACOES = {
   logoPadrao: async function () { if (await confirmar('Voltar para a logo original?', 'A logo do barbudo com os dados volta em todas as telas.', 'Usar a original')) { await salvarLogo(''); toast('Logo original de volta.'); } },
   tirarImg: async function (b) { S.sala.r.imagens = await api('mesa.imagem', { mesaId: S.sala.id, tipo: b.dataset.v, dados: '' }); telaVisual(); },
   fecharVisual: async function () { fechar(); await abrirSala(S.sala.id); },
-  enviarArq: function () { var jog = S.eu.perfil === 'jogador'; abrir('<form data-form="arquivo" class="pilha"><h2>Enviar arquivo</h2><label class="campo"><span>Arquivo</span><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.xls,.xlsx,.txt,.json,.zip"><small>PDF, imagem, Word, Excel ou zip, até ' + S.sala.r.limiteMb + ' MB</small></label><label class="campo"><span>Tipo</span><select name="categoria">' + (jog ? ['Ficha', 'Outro'] : ['Material', 'Ficha', 'Mapa', 'Outro']).map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label class="op"><input type="checkbox" name="privado"><span>' + (jog ? 'Só eu, o mestre e a organização podem ver' : 'Esconder dos jogadores') + '</span></label><div class="linha"><button class="bt p">Enviar</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
+  enviarArq: function () { var jog = S.eu.perfil === 'jogador'; abrir('<form data-form="arquivo" class="pilha"><h2>Enviar arquivo</h2><label class="campo"><span>Arquivo</span><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.xls,.xlsx,.txt,.json,.zip"><small>PDF, imagem, Word, Excel ou zip, até ' + S.sala.r.limiteMb + ' MB</small></label><label class="campo"><span>Tipo</span><select name="categoria">' + (jog ? ['Ficha', 'Outro'] : ['Material', 'Ficha', 'Mapa', 'Outro']).map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><div><span class="rotulo">Quem pode ver este arquivo?</span><div class="pilha" style="gap:8px"><label class="op"><input type="radio" name="visib" value="mesa" checked><span><b>Toda a mesa</b><span class="peq suave">' + (jog ? 'O mestre e os outros jogadores veem e podem baixar.' : 'Todos os jogadores veem e podem baixar.') + '</span></span></label><label class="op"><input type="radio" name="visib" value="privado"><span><b>' + (jog ? 'Só o mestre' : 'Só eu') + '</b><span class="peq suave">' + (jog ? 'Os outros jogadores não veem. Bom para ficha com segredo do personagem.' : 'Os jogadores não veem. Bom para mapas e anotações secretas.') + ' A organização também tem acesso.</span></span></label></div></div><div class="linha"><button class="bt p">Enviar</button><button type="button" class="bt" data-a="fechar">Cancelar</button></div></form>'); },
   baixar: async function (b, id) {
     var r = await api('mesa.baixar', { mesaId: S.sala.id, id: id }), s = atob(r.base64), u = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
@@ -1702,6 +1733,7 @@ document.addEventListener('click', function (e) {
   else { r = f(b, id, c); if (r && r.catch) { if (b.dataset.a !== 'escolher') b.disabled = true; r.catch(function (x) { toast(x.message, true); }).finally(function () { if (b.isConnected && b.dataset.a !== 'escolher') b.disabled = false; }); } }
 });
 document.addEventListener('input', function (e) {
+  if (e.target.closest('[data-form=config]')) S.sujo = true;
   if (e.target.id === 'buscaMesa') {
     var q = e.target.value.toLowerCase(), n = 0;
     $$('.mesa').forEach(function (c) { var v = c.textContent.toLowerCase().indexOf(q) >= 0; c.hidden = !v; if (v) n++; }); $('#semBusca').hidden = n > 0;
@@ -1717,6 +1749,7 @@ carregarLogoEvento();
   if (PAGINA === 'presenca') return telaPresenca();
   if (PAGINA !== 'login') return publica();
   S.token = guarda('rpgday') || '';
+  try { S.aba = sessionStorage.getItem('rpgday-aba') || S.aba; sessionStorage.removeItem('rpgday-aba'); } catch (e) {}
   if (!S.token) return telaLogin();
   try { S.eu = await api('sessao'); } catch (e) { return telaLogin(); }
   entrar();
