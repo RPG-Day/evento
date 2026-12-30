@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#5b1fa3">
 <script>
 /* Endereço do Apps Script (Implantar > Gerenciar implantações > URL do App da Web). */
-window.SITE_V = '6e45bb71d1';
+window.SITE_V = 'bfd1bb47a1';
 window.API_URL = 'https://script.google.com/macros/s/AKfycbwrDW8m1RWVQsuKuorBo6XR9DPvq0y5vAeaBLxpTIZKtKWFLJzZG7wV9yN-Zo5jbLEE6g/exec';
 </script>
 <style>
@@ -170,6 +170,7 @@ table{border-collapse:collapse;width:100%;font-size:15px} th,td{text-align:left;
 
 .bt.trava{background:#e9e6ee;color:#5d5668;border-color:#b9b2c6;cursor:not-allowed}
 .noticia+.noticia{border-top:1.5px solid var(--linha);padding-top:14px} .noticia h4{font-size:18px;margin:0}
+.bt[data-a^=ban][aria-pressed=true]{background:var(--roxo);color:#fff}
 .pebloco{border-top:1.5px solid var(--linha);padding-top:14px}
 dialog{border:3px solid var(--tinta);border-radius:14px;padding:22px;width:min(640px,calc(100vw - 24px));max-height:92vh;overflow:auto;color:var(--tinta)} dialog::backdrop{background:#1d1522b0}
 #toast{width:max-content;max-width:min(440px,calc(100vw - 32px));position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:var(--tinta);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;max-width:min(520px,92vw);pointer-events:none}
@@ -831,7 +832,7 @@ async function atualizarTela(quieto) {
   if (!quieto) toast('Tudo atualizado às ' + horaCheia() + '.');
 }
 /* A cada 3 minutos busca novidades. Não redesenha com janela aberta, digitação em andamento ou configurações na tela. */
-function podeRedesenhar() { var f = document.activeElement; return !dlg.open && ['sala', 'config', 'catalogo'].indexOf(S.aba) < 0 && !(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox'); }
+function podeRedesenhar() { var f = document.activeElement; return !dlg.open && ['sala', 'config', 'catalogo', 'divulgar'].indexOf(S.aba) < 0 && !(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox'); }
 async function autoAtualizar() {
   if (!S.eu || S.eu.perfil !== 'admin' || S.eu.trocar || !S.d || document.hidden || !podeRedesenhar()) return;
   var antes = S.d;
@@ -887,14 +888,15 @@ function pedidosAbertos() { return S.d.pedidos.filter(function (p) { return p.st
 function telaAdmin() {
   pararChat(); guardarRascunhos();
   var pm = S.d.mesas.filter(function (m) { return m.status === 'Pendente'; }).length, pj = S.d.jogadores.filter(function (j) { return j.status === 'Aguardando'; }).length, pw = S.d.whats.filter(function (w) { return w.status === 'Pendente'; }).length, pp = pedidosAbertos().length;
-  var abas = [['painel', 'Painel', 0], ['noticias', 'Notícias', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['bots', 'Bots', filaBots().length], ['whats', 'WhatsApp', pw], ['usuarios', 'Usuários', 0], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
+  var abas = [['painel', 'Painel', 0], ['noticias', 'Notícias', 0], ['divulgar', 'Divulgação', 0], ['mestres', 'Mestres', pm], ['mesas', 'Mesas', 0], ['jogadores', 'Jogadores', pj + pp + desistencias().length], ['presenca', 'Presença', naoVao().length], ['bots', 'Bots', filaBots().length], ['whats', 'WhatsApp', pw], ['usuarios', 'Usuários', 0], ['catalogo', 'Catálogo PDF', 0], ['config', 'Configurações', 0]];
   var rol = $('.abas') ? $('.abas').scrollLeft : 0;
-  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, bots: abaBots, noticias: abaNoticias, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
+  app.innerHTML = topo('Administração') + '<nav class="abas" role="tablist">' + abas.map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (S.aba === a[0]) + '">' + a[1] + (a[2] ? '<b>' + a[2] + '</b>' : '') + '</button>'; }).join('') + '</nav><main class="painel">' + '<div class="linha entre peq suave naoimp"><span>Atualizado às ' + (S.hora || new Date()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + (['config', 'catalogo'].indexOf(S.aba) < 0 ? '. Atualiza sozinho a cada 3 minutos.' : '') + '</span><button class="bt m" data-a="atualizar">Atualizar agora</button></div>' + ({ painel: abaPainel, mestres: abaMestres, mesas: abaMesas, jogadores: abaJogadores, presenca: abaPresenca, bots: abaBots, noticias: abaNoticias, divulgar: abaDivulgar, whats: abaWhats, usuarios: abaUsuarios, catalogo: abaCatalogo, config: abaConfig }[S.aba] || abaPainel)(pm, pj, pw) + '</main>';
   $('.abas').scrollLeft = rol;
   if (S.aba === 'whats') pintarSel();
   if (S.aba === 'config') porRascunhos();
   if (S.aba === 'usuarios') pintarSelU();
   if (S.aba === 'catalogo') carregarImagensCatalogo();
+  if (S.aba === 'divulgar') pintarBanner().catch(function (e) { console.error(e); toast('Não consegui montar o banner neste navegador.', true); });
 }
 function linhaLink(t, u) { return '<div class="chave"><div style="min-width:0"><b>' + t + '</b><div class="peq suave quebra">' + esc(u) + '</div></div><button class="bt m" data-a="copiar" data-v="' + esc(u) + '">Copiar</button></div>'; }
 function abaPainel(pm, pj, pw) {
@@ -1421,7 +1423,18 @@ var RETRO = (function () {
       ret(120, 656, 840, 78, '#e2342b', 'rx="10"') + lin('M150 1260H930', '#12052b', 6, 'stroke-dasharray="4 22"') +
       (function () { var o = '', x = 150, r = semente(1999); while (x < 560) { var w = 4 + Math.floor(r() * 4) * 4; o += ret(x, 1470, w, 84, '#12052b'); x += w + 5 + Math.floor(r() * 3) * 5; } return o; })() + '</svg>';
   }
-  return { GEN: GEN, cartaz: cartaz, cena: cena, cenaUrl: cenaUrl, fundoIngresso: fundoIngresso, paisagem: paisagem, marca: MARCA, cromo: CROMO, grad: grad, quebrar: quebrar };
+  /* Fundo do banner de chamada. alto = formato de stories. Os textos entram depois, no canvas. */
+  function fundoBanner(alto, barbudo) {
+    var H = alto ? 1920 : 1080, h = alto ? 1190 : 690, bw = alto ? 900 : 560, bh = bw * 1172 / 1420, k = alto ? 1 : .62, mw = alto ? 900 : 640;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + H + '" viewBox="0 0 1080 ' + H + '"><defs>' + grad('c', [[0, '#090420'], [.3, '#3b0f73'], [.52, '#e23c86'], [.64, '#ffab4a']]) + grad('s', [[0, '#fff3a0'], [.5, '#ffb13d'], [1, '#ff3d86']]) + grad('m', CROMO) + grad('b', [[0, '#12052b', 0], [1, '#12052b']]) + '</defs>' + ret(0, 0, 1080, H, 'url(#c)') + estrelas(1080, h * .6, 90, 21) + sol(540, h - bh * .5, bw * .53, 's') +
+      '<g transform="translate(' + (alto ? '70 560' : '95 400') + ') rotate(-8) scale(' + k + ')">' + dragao('#1d0a45') + '</g><g transform="translate(' + (alto ? '935 500' : '950 350') + ') rotate(9) scale(' + k * .75 + ')">' + ovni('#1d0a45') + '</g>' +
+      '<image href="' + barbudo + '" x="' + (540 - bw / 2) + '" y="' + (h - bh) + '" width="' + bw + '" height="' + bh + '" preserveAspectRatio="xMidYMax meet"/>' +
+      '<g transform="translate(-10 ' + (h + 10) + ') scale(' + k * .95 + ')">' + castelo('#1d0a45', '#ff3d86') + '</g><g transform="translate(' + (1080 - 355 * k * .95) + ' ' + (h + 10) + ') scale(' + k * .95 + ')">' + cidade('#1d0a45') + '</g>' +
+      ret(0, h - 90 * k, 1080, 90 * k + 2, 'url(#b)') + ret(0, h, 1080, H - h, '#12052b') + grade(1080, h, H, '#ff3d9a', '#8a35ff', 3) +
+      marca(540 - mw / 2, h - (alto ? 70 : 45), mw, 'm', true) + brilho(540 - mw / 2 + 50, h - (alto ? 50 : 32), alto ? 46 : 32) +
+      (alto ? '<rect x="60" y="1500" width="960" height="330" rx="26" fill="#07021a" opacity=".86"/>' : '<rect x="0" y="862" width="1080" height="218" fill="#07021a" opacity=".88"/>') + '</svg>';
+  }
+  return { GEN: GEN, fundoBanner: fundoBanner, cartaz: cartaz, cena: cena, cenaUrl: cenaUrl, fundoIngresso: fundoIngresso, paisagem: paisagem, marca: MARCA, cromo: CROMO, grad: grad, quebrar: quebrar };
 })();
 
 function fontesTema() { return Promise.all(['Mr Dafoe', 'Bebas Neue', 'Bangers', 'Nunito'].map(function (f) { return document.fonts.load('900 40px "' + f + '"', 'Aãç').catch(function () {}); })); }
@@ -1458,6 +1471,56 @@ async function telaCatalogo(e) {
   var d = e.divulgar, inf = [esc(e.evento) + ', ' + esc(e.edicao) + 'ª edição', esc(dataEv(e)), e.tema ? 'Tema: ' + esc(e.tema) : ''].filter(String).join('<br>');
   app.innerHTML = capa(e, 'As mesas', inf) + '<main class="corpo">' + (d.pdf ? '<section class="caixa pilha"><h2>Catálogo da ' + esc(e.edicao) + 'ª edição</h2><p>Todas as mesas, sinopses e mestres em um PDF.</p><div class="linha"><a class="bt p" href="' + esc(d.pdf.ver) + '">Abrir o catálogo</a>' + (d.inscricao ? '<a class="bt pop" href="' + esc(d.inscricao) + '" target="_self">Fazer minha inscrição</a>' : '') + '</div>' + (d.inscricao ? '' : '<p class="peq suave">As inscrições de jogadores não estão abertas agora. Acompanhe as redes do evento.</p>') + '</section>' : '<p>O catálogo ainda não foi publicado. Volte em breve!</p>') + divulgarHtml(d) + '</main>';
 }
+
+/* ---------- banner para chamar mestres (aba Divulgação) ---------- */
+var CHAMADAS = [['Procuram-se mestres', 'Traga a sua história. A mesa é com a gente!'], ['Venha narrar com a gente', 'Escolha o seu sistema e abra a sua mesa'], ['Falta você, mestre!', 'A sua aventura merece uma mesa cheia']];
+var BAN = { alto: false, blob: null, vez: 0 };
+function msgMestres() {
+  var c = S.d.config, d = dia(c.dataEvento);
+  return '*' + (BAN.ch || CHAMADAS[0][0]) + '* \uD83C\uDFB2\n\nO ' + c.nomeEvento + ' chegou à ' + c.edicao + 'ª edição, e queremos a sua mesa com a gente! É um evento de RPG online e gratuito, com as mesas acontecendo no Discord.\n\n' +
+    'Você escolhe o sistema, a história e quantos jogadores quer na mesa. A organização cuida das inscrições e monta o grupo.\n' + (c.tema ? '\n*Tema:* ' + c.tema + (c.anoLimite ? ' (inspire-se em filmes, séries, desenhos e sagas lançados até ' + c.anoLimite + ')' : '') : '') +
+    (d ? '\n*Dia do jogo:* ' + d + (c.horaEvento ? ', às ' + c.horaEvento + ' (Brasília)' : '') : '') + (c.limiteMestres ? '\n*Inscrições até:* ' + dia(c.limiteMestres) : '') + '\n\nInscreva a sua mesa:\n' + pub('mestres');
+}
+function abaDivulgar() {
+  if (!BAN.ch) { BAN.ch = CHAMADAS[0][0]; BAN.sub = CHAMADAS[0][1]; }
+  var ab = S.d.aberta.inscMestres;
+  return '<h2>Chamar mestres</h2>' + (ab ? '' : '<div class="nota linha entre"><span><b>A inscrição de mestres está fechada.</b> Quem abrir o link agora não consegue se inscrever.</span><button class="bt m" data-a="aba" data-v="painel">Abrir no Painel</button></div>') +
+    '<div class="grade g2 larga"><section class="caixa pilha"><h3>1. Banner</h3><img id="banVer" alt="Prévia do banner" style="width:100%;max-height:560px;object-fit:contain;border-radius:10px;background:#12052b">' +
+    '<div class="linha"><button class="bt p" data-a="banCopiar">Copiar imagem</button><button class="bt" data-a="banBaixar">Baixar</button>' + (navigator.share ? '<button class="bt" data-a="banEnviar">Compartilhar</button>' : '') + '</div>' +
+    '<div><span class="rotulo">Formato</span><div class="linha"><button class="bt m" data-a="banForma" data-v="" aria-pressed="' + !BAN.alto + '">Quadrado, para grupos</button><button class="bt m" data-a="banForma" data-v="1" aria-pressed="' + BAN.alto + '">Em pé, para stories</button></div></div>' +
+    '<div><span class="rotulo">Chamadas prontas</span><div class="linha">' + CHAMADAS.map(function (x, i) { return '<button class="bt m" data-a="banFrase" data-v="' + i + '" aria-pressed="' + (BAN.ch === x[0]) + '">' + esc(x[0]) + '</button>'; }).join('') + '</div></div>' +
+    campo('banCh', 'Chamada', { max: 40, v: BAN.ch }) + campo('banSub', 'Frase de apoio', { max: 60, v: BAN.sub }) + '<p class="peq suave">A data e o prazo vêm das Configurações. O QR Code leva à inscrição de mestres.</p></section>' +
+    '<section class="caixa pilha"><h3>2. Mensagem</h3>' + campo('banMsg', 'Texto para os grupos', { linhas: 17, max: 3000, v: BAN.msg === undefined ? msgMestres() : BAN.msg }) + '<div class="linha"><button class="bt p" data-a="banTexto">Copiar mensagem</button><button class="bt" data-a="banWhats">Abrir WhatsApp</button><button class="bt" data-a="banPadrao">Voltar ao texto padrão</button></div><p class="peq suave">No grupo, cole a imagem primeiro e depois cole a mensagem como legenda.</p></section></div>';
+}
+async function desenharBanner() {
+  var c = S.d.config, alto = BAN.alto, H = alto ? 1920 : 1080, cv = document.createElement('canvas'), x = cv.getContext('2d'), d = dia(c.dataEvento); cv.width = 1080; cv.height = H;
+  await fontesTema();
+  var f = URL.createObjectURL(new Blob([RETRO.fundoBanner(alto, BARBUDO)], { type: 'image/svg+xml' })), im = await imagem(f); if (im.decode) await im.decode(); x.drawImage(im, 0, 0, 1080, H); URL.revokeObjectURL(f);
+  var tx = function (t, px, py, fonte, tam, cor, larg, al, borda) { x.textAlign = al || 'left'; x.lineJoin = 'round'; do { x.font = '400 ' + tam + 'px "' + fonte + '"'; tam -= 2; } while (x.measureText(t).width > larg && tam > 18); if (borda) { x.lineWidth = borda; x.strokeStyle = '#12052b'; x.strokeText(t, px, py); } x.fillStyle = cor; x.fillText(t, px, py); };
+  /* chamada: uma linha no quadrado, até duas no formato em pé */
+  var ls = alto && BAN.ch.length > 12 ? RETRO.quebrar(BAN.ch, Math.max(12, Math.ceil(BAN.ch.length * .6))) : [BAN.ch], y = alto ? 240 : 150;
+  ls.slice(0, 3).forEach(function (l, i) { tx(l, 540, y + i * 165, 'Bangers', alto ? 190 : 150, '#fff', 980, 'center', 22); });
+  if (BAN.sub) tx(BAN.sub, 540, y + (Math.min(3, ls.length) - 1) * 165 + (alto ? 95 : 72), 'Bebas Neue', alto ? 64 : 52, '#ffd76a', 980, 'center', 12);
+  x.save(); x.translate(alto ? 740 : 700, alto ? 1440 : 840); x.rotate(-.1); tx(c.edicao + 'ª Edição', 0, 0, 'Mr Dafoe', alto ? 150 : 104, '#ff2f8e', 600, 'center', 20); tx(c.edicao + 'ª Edição', -3, -4, 'Mr Dafoe', alto ? 150 : 104, '#ffd3ea', 600, 'center'); x.restore();
+  var L = alto ? 100 : 44, Y = alto ? 1585 : 928, P = alto ? 68 : 54, W = alto ? 590 : 770;
+  tx('RPG online e gratuito', L, Y, 'Bebas Neue', alto ? 72 : 60, '#fff', W); tx(d ? 'Dia ' + d + (c.horaEvento ? ', às ' + c.horaEvento : '') : c.tema ? 'Tema: ' + c.tema : 'Mesas no Discord', L, Y + P, 'Bebas Neue', alto ? 62 : 52, '#7ef6ff', W);
+  tx(c.limiteMestres ? 'Inscreva sua mesa até ' + dia(c.limiteMestres) : 'Inscreva a sua mesa', L, Y + P * 2, 'Bebas Neue', alto ? 62 : 52, '#ffd76a', W);
+  if (alto) tx('Aponte a câmera para o código', L, Y + P * 3, 'Bebas Neue', 40, '#e9dcf5', W);
+  var q = qrcode(0, 'M'); q.addData(pub('mestres')); q.make(); var n = q.getModuleCount(), T = alto ? 270 : 186, qx = alto ? 720 : 860, qy = alto ? 1530 : 878, m = Math.floor(T / (n + 6)), fo = Math.floor((T - m * n) / 2);
+  x.fillStyle = '#fff'; x.fillRect(qx, qy, T, T); x.fillStyle = '#12052b'; for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(qx + fo + j * m, qy + fo + i * m, m, m);
+  return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+}
+async function pintarBanner() {
+  var v = ++BAN.vez, b = await desenharBanner(); if (v !== BAN.vez) return; /* outra mudança veio depois */
+  BAN.blob = b; var e = $('#banVer'); if (!e) return; if (e.src) URL.revokeObjectURL(e.src); e.src = URL.createObjectURL(b);
+}
+function arqBanner() { return new File([BAN.blob], 'banner-mestres' + (BAN.alto ? '-stories' : '') + '.png', { type: 'image/png' }); }
+var tBan = 0;
+document.addEventListener('input', function (e) {
+  if (e.target.name === 'banMsg') BAN.msg = e.target.value;
+  if (e.target.name === 'banCh' || e.target.name === 'banSub') { BAN[e.target.name === 'banCh' ? 'ch' : 'sub'] = e.target.value; clearTimeout(tBan); tBan = setTimeout(mudouBanner, 350); }
+});
+function mudouBanner() { if (BAN.msg === undefined && $('[name=banMsg]')) $('[name=banMsg]').value = msgMestres(); $$('[data-a=banFrase]').forEach(function (b) { b.setAttribute('aria-pressed', BAN.ch === CHAMADAS[b.dataset.v][0]); }); return pintarBanner(); }
 
 /* ---------- ingresso para postar nos stories (feito no aparelho da pessoa) ---------- */
 function imagem(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); }
@@ -1765,6 +1828,14 @@ var ACOES = {
     var a = new File([ING], 'ingresso-rpg-day.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [a] })) { try { await navigator.share({ files: [a] }); } catch (e) { if (e.name !== 'AbortError') baixarIngresso(); } } else baixarIngresso();
   },
+  banForma: async function (b) { BAN.alto = !!b.dataset.v; $$('[data-a=banForma]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); await pintarBanner(); },
+  banFrase: async function (b) { var f = CHAMADAS[b.dataset.v]; BAN.ch = $('[name=banCh]').value = f[0]; BAN.sub = $('[name=banSub]').value = f[1]; await mudouBanner(); },
+  banCopiar: async function () { clearTimeout(tBan); await pintarBanner(); try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': BAN.blob })]); toast('Imagem copiada! Agora é só colar no grupo.'); } catch (e) { baixarArq(arqBanner()); toast('Este navegador não copia imagem, então baixei o arquivo. É só anexar no grupo.'); } },
+  banBaixar: async function () { clearTimeout(tBan); await pintarBanner(); baixarArq(arqBanner()); toast('Banner baixado.'); },
+  banEnviar: async function () { var a = arqBanner(); if (navigator.canShare && navigator.canShare({ files: [a] })) { try { await navigator.share({ files: [a], text: $('[name=banMsg]').value }); } catch (e) { if (e.name !== 'AbortError') baixarArq(a); } } else baixarArq(a); },
+  banTexto: function () { return copiar($('[name=banMsg]').value); },
+  banWhats: function () { window.open('https://wa.me/?text=' + encodeURIComponent($('[name=banMsg]').value), '_blank', 'noopener'); },
+  banPadrao: function () { BAN.msg = undefined; $('[name=banMsg]').value = msgMestres(); },
   avatar: function () { montarAvatar(); },
   avParte: function (b) { MA.parte = Number(b.dataset.v); $$('#avPartes button').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pintarAvatar(); b.scrollIntoView({ block: 'nearest', inline: 'center' }); },
   avOp: function (b) { var n = Number(b.dataset.v), i = MA.parte; if (i === 0) MA.v[1] = peleDa(n); MA.v[i] = n; pintarAvatar(); var x = $('#avOps [data-v="' + n + '"]'); if (x) x.focus({ preventScroll: true }); },
