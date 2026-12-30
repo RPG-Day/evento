@@ -1020,26 +1020,95 @@ function abaCatalogo() {
   if (!at.length) return '<h2>Catálogo de mesas</h2><p class="vazio">O catálogo é montado com as mesas aceitas. Ainda não há nenhuma.</p>';
   var rod = '<div class="rod"><span>' + esc(c.nomeEvento) + ' ' + esc(c.edicao) + 'ª edição' + (c.tema ? ': ' + esc(c.tema) : '') + '</span><span class="logo"></span></div>';
   var capa = RETRO.cartaz({ frase: esc(c.capaFrase), sub: esc(c.capaSub), faixa: esc(c.capaFaixa), creditos: esc(c.capaCreditos), edicao: esc(c.edicao), data: dia(c.dataEvento) ? 'Em cartaz dia ' + dia(c.dataEvento) : 'Em breve', mestres: at.map(function (m) { return esc(m.nomeMesa); }), barbudo: BARBUDO });
-  var passos = '<ol class="passos"><li>Escolha as mesas na prateleira.</li><li>Aponte a câmera para o código ou acesse <b>' + esc(pub('jogadores')).replace(/^https?:[/][/]/, '') + '</b></li><li>Marque de ' + c.minEscolhas + ' a ' + c.maxEscolhas + ' mesas diferentes' + (c.limiteJogadores ? ', até <b>' + dia(c.limiteJogadores) + '</b>' : '') + '.</li><li>Espere o contato da organização por e-mail e WhatsApp.</li></ol>';
+  var passos = '<ol class="passos"><li>Escolha as mesas na prateleira.</li><li>Aponte a câmera para o código ou acesse <b data-url="' + esc(pub('jogadores')) + '">' + esc(pub('jogadores')).replace(/^https?:[/][/]/, '') + '</b></li><li>Marque de ' + c.minEscolhas + ' a ' + c.maxEscolhas + ' mesas diferentes' + (c.limiteJogadores ? ', até <b>' + dia(c.limiteJogadores) + '</b>' : '') + '.</li><li>Espere o contato da organização por e-mail e WhatsApp.</li></ol>';
   var estantes = '', por = 27;
   for (i = 0; i < at.length; i += por) estantes += '<section class="folha estante"><h1>Prateleira de mesas</h1>' + [0, 1, 2].map(function (n) {
     var l = at.slice(i + n * 9, i + n * 9 + 9); if (!l.length) return '';
     return '<div class="prat">' + l.map(function (m) { var t = m.sistema.length; return '<div class="lomb" style="--g:' + RETRO.GEN[m.genero || 'Outro'] + '"><i>' + n2(m.numero) + '</i><span style="font-size:' + (t > 34 ? 14 : t > 24 ? 17 : t > 15 ? 21 : 26) + 'px">' + esc(m.sistema) + '</span><em>VHS</em></div>'; }).join('') + '</div>';
   }).join('') + rod + '</section>';
   var usados = Object.keys(RETRO.GEN).filter(function (g) { return at.some(function (m) { return (m.genero || 'Outro') === g; }); });
-  return '<div class="linha entre naoimp"><div><h2>Catálogo de mesas</h2><p>Montado com as mesas aceitas. Na janela de impressão, escolha "Salvar como PDF" e deixe ligada a opção de gráficos de segundo plano.</p></div><button class="bt p" data-a="imprimir">Salvar em PDF</button></div>' + publicarHtml() + '<div class="livro">' +
+  return '<div class="linha entre naoimp"><div><h2>Catálogo de mesas</h2><p>Montado sozinho com as mesas aceitas. Confira abaixo como está ficando.</p></div></div>' + publicarHtml() + '<div class="livro">' +
     '<section class="folha fcapa">' + capa + '</section>' +
-    '<section class="folha abertura"><div class="tv"><div class="tela"><p class="osd"><span>PLAY</span><span>CH 0' + esc(c.edicao) + '</span></p><h1>Anteriormente, no ' + esc(c.nomeEvento) + '...</h1><p class="txt ' + (c.textoCatalogo.length > 700 ? 'gg' : 'g') + '">' + esc(c.textoCatalogo) + '</p></div></div><div class="partic"><div><h2>Como participar</h2>' + passos + '</div>' + (S.d.link ? '<div class="qr">' + qrPix(pub('jogadores')) + '</div>' : '') + '</div>' + rod + '</section>' + estantes +
+    '<section class="folha abertura"><div class="tv"><div class="tela"><p class="osd"><span>PLAY</span><span>CH 0' + esc(c.edicao) + '</span></p><h1>Anteriormente, no ' + esc(c.nomeEvento) + '...</h1><p class="txt ' + (c.textoCatalogo.length > 700 ? 'gg' : 'g') + '">' + esc(c.textoCatalogo) + '</p></div></div><div class="partic"><div><h2>Como participar</h2>' + passos + '</div>' + (S.d.link ? '<div class="qr" data-url="' + esc(pub('jogadores')) + '">' + qrPix(pub('jogadores')) + '</div>' : '') + '</div>' + rod + '</section>' + estantes +
     '<section class="folha guia"><h1>Guia da locadora</h1><h2>Gêneros desta edição</h2><div class="gens">' + usados.map(function (g) { return '<div><img src="' + RETRO.cenaUrl(g) + '" alt=""><b style="background:' + RETRO.GEN[g] + '">' + g + '</b></div>'; }).join('') + '</div><h2>Fique de olho nos selos</h2><div class="selosg">' + [['lgbt', 'Mesa exclusiva LGBT'], ['feminina', 'Mesa exclusiva feminina'], ['bilingue', 'Mesa bilíngue']].map(function (x) { return '<div><span class="selo ' + x[0] + '"></span><b>' + x[1] + '</b></div>'; }).join('') + '</div><h2>Classificação</h2><div class="linha">' + S.d.classificacoes.map(clasQ).join('') + '</div><p class="txt gg">A classificação é indicada por quem mestra. Menores de idade só entram em mesas da idade deles e com autorização do responsável.\nO áudio é sempre no Discord do evento. Mesas em Roll20, Foundry VTT, RRPG Firecast ou Owlbear Rodeo são melhores para quem tem computador.</p>' + rod + '</section>' +
     at.map(fitaMesa).join('') + '</div>';
 }
+/* ---------- gera o arquivo PDF aqui mesmo, sem passar pela impressão ---------- */
+function lerData(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result)); }; r.onerror = no; r.readAsDataURL(b); }); }
+var CSSPDF = null;
+async function cssPdf() {
+  if (CSSPDF) return CSSPDF;
+  var t = '', fontes = '', ok = true;
+  Array.from(document.styleSheets).forEach(function (sh) { try { Array.from(sh.cssRules).forEach(function (x) { if (x.type !== CSSRule.MEDIA_RULE && x.cssText.indexOf('@page') !== 0) t += x.cssText + '\n'; }); } catch (e) { /* folha de outro site: as fontes entram logo abaixo */ } });
+  try { /* fontes embutidas; só os blocos com letras latinas */
+    var css = await (await fetch($('link[href*="fonts.googleapis"]').href)).text(), bl = css.match(/@font-face\s*{[^}]*}/g) || [], feitos = {};
+    for (var i = 0; i < bl.length; i++) {
+      if (!/U\+0000-00FF/i.test(bl[i])) continue;
+      var u = bl[i].match(/url\(([^)]+)\)/)[1]; if (!feitos[u]) feitos[u] = await lerData(await (await fetch(u)).blob());
+      fontes += bl[i].replace(u, feitos[u]);
+    }
+    ok = !!fontes;
+  } catch (e) { ok = false; }
+  t = fontes + t; if (ok) CSSPDF = t;
+  return t;
+}
+async function paginaJpeg(f, css, q) {
+  var c = f.cloneNode(true), W = 794, H = 1123, E = 1.75, ims = $$('img', c), i;
+  for (i = 0; i < ims.length; i++) { var u = ims[i].getAttribute('src') || ''; if (u.indexOf('blob:') === 0) ims[i].setAttribute('src', await lerData(await (await fetch(u)).blob())); ims[i].setAttribute('crossorigin', 'anonymous'); }
+  c.style.cssText += ';width:' + W + 'px;height:' + H + 'px;min-height:0;margin:0;border:0;max-width:none';
+  var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), st = document.createElementNS(NS, 'style'), fo = document.createElementNS(NS, 'foreignObject'), dv = document.createElement('div');
+  sv.setAttribute('width', W); sv.setAttribute('height', H); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); sv.setAttribute('style', document.documentElement.getAttribute('style') || '');
+  st.textContent = css; fo.setAttribute('width', W); fo.setAttribute('height', H); dv.className = 'livro'; dv.style.cssText = 'font:400 16px/1.5 Nunito,sans-serif;color:#1d1522;overflow:hidden'; dv.appendChild(c); fo.appendChild(dv); sv.appendChild(st); sv.appendChild(fo);
+  var im = await imagem('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv))); if (im.decode) await im.decode();
+  var cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = Math.round(W * E); cv.height = Math.round(H * E); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+  var b = await new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', q); }); if (!b) throw new Error('Página vazia');
+  return { w: cv.width, h: cv.height, bytes: new Uint8Array(await b.arrayBuffer()) };
+}
+/* PDF simples: uma imagem por página A4 e áreas clicáveis. */
+function montarPdf(pgs, titulo) {
+  var enc = new TextEncoder(), partes = [], pos = 0, off = [], W = 595.28, H = 841.89, n = 0;
+  var por = function (x) { var b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); pos += b.length; }, obj = function (id, corpo) { off[id] = pos; por(id + ' 0 obj\n'); (Array.isArray(corpo) ? corpo : [corpo]).forEach(por); por('\nendobj\n'); };
+  var asc = function (t) { return String(t).normalize('NFD').replace(/[^\x20-\x7e]/g, '').replace(/[()\\]/g, ''); };
+  por('%PDF-1.4\n%'); por(new Uint8Array([226, 227, 207, 211, 10]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Count ' + pgs.length + ' /Kids [' + pgs.map(function (_, i) { return (4 + i * 3) + ' 0 R'; }).join(' ') + '] >>'); obj(3, '<< /Title (' + asc(titulo) + ') /Producer (RPG-DAY) >>');
+  pgs.forEach(function (p, i) {
+    var a = 4 + i * 3, cont = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /I Do Q';
+    obj(a, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /I ' + (a + 2) + ' 0 R >> >> /Contents ' + (a + 1) + ' 0 R' + (p.links.length ? ' /Annots [' + p.links.map(function (l) { return '<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [' + [l.x * W, H - (l.y + l.h) * H, (l.x + l.w) * W, H - l.y * H].map(function (v) { return v.toFixed(1); }).join(' ') + '] /A << /S /URI /URI (' + asc(l.u) + ') >> >>'; }).join(' ') + ']' : '') + ' >>');
+    obj(a + 1, '<< /Length ' + cont.length + ' >>\nstream\n' + cont + '\nendstream');
+    obj(a + 2, ['<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.bytes.length + ' >>\nstream\n', p.bytes, '\nendstream']);
+  });
+  n = 4 + pgs.length * 3; var x = pos; por('xref\n0 ' + n + '\n0000000000 65535 f \n'); for (var i = 1; i < n; i++) por(('0000000000' + off[i]).slice(-10) + ' 00000 n \n');
+  por('trailer\n<< /Size ' + n + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + x + '\n%%EOF');
+  return partes;
+}
+async function gerarPdf(bt) {
+  if (IOS || (/Safari/.test(UA) && !/Chrome|Chromium|Edg|Android/.test(UA))) throw new Error('Este navegador não consegue montar o PDF. Abra o painel no Chrome ou no Edge, de preferência no computador.');
+  await fontesTema(); await carregarImagensCatalogo();
+  var fs = $$('.livro .folha'), css = await cssPdf(), q = fs.length > 45 ? .72 : .84, pgs = [], c = S.d.config, i;
+  try {
+    for (i = 0; i < fs.length; i++) {
+      if (bt) bt.textContent = 'Montando página ' + (i + 1) + ' de ' + fs.length + '...';
+      var p = await paginaJpeg(fs[i], css, q), cx = fs[i].getBoundingClientRect();
+      p.links = $$('[data-url]', fs[i]).map(function (e) { var b = e.getBoundingClientRect(); return { x: (b.left - cx.left) / cx.width, y: (b.top - cx.top) / cx.height, w: b.width / cx.width, h: b.height / cx.height, u: e.dataset.url }; });
+      pgs.push(p);
+    }
+  } catch (e) { console.error(e); throw new Error('Não consegui montar o PDF neste navegador. Tente no Chrome ou no Edge do computador, ou use "Outras opções".'); }
+  return new File(montarPdf(pgs, c.nomeEvento + ' ' + c.edicao + 'a edicao'), 'Catalogo ' + c.nomeEvento + ' ' + c.edicao + 'a edicao.pdf', { type: 'application/pdf' });
+}
+async function publicarArquivo(a) {
+  if (a.size > 20 * 1048576) throw new Error('O PDF passa de 20 MB.');
+  await api('adm.publicarPdf', { base64: (await lerData(a)).split(',')[1] || '', mesas: assinatura() });
+  toast('Catálogo publicado! Já aparece para mestres e jogadores.'); await recarregar();
+}
+
 /* Impressão digital das mesas: avisa quando o PDF publicado ficou velho. */
 function assinatura() { var t = ativas().map(function (m) { return [m.id, m.numero, m.sistema, m.tratamento, m.nomeMesa, m.sinopse, m.minJog, m.maxJog, m.genero, m.temaRef, m.temaAno, m.classificacao, m.plataforma, m.plataformaOutra, m.lgbt, m.feminina, m.bilingue].join('|'); }).join('#') + S.d.config.dataEvento + S.d.config.capaFrase, n = 7; for (var i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) % 2147483647; return String(n); }
 function publicarHtml() {
   var p = S.d.pdf, velho = p && p.mesas !== assinatura();
-  return '<section class="caixa pilha naoimp"><h3>Publicar para mestres e jogadores</h3><p>Salve o PDF e escolha o arquivo aqui. Ele aparece em "Ajude a divulgar" para todo mundo, e qualquer pessoa com o link consegue abrir.</p>' +
-    (p ? '<p><span class="tag ' + (velho ? 'aviso' : 'ok') + '">' + (velho ? 'Desatualizado' : 'Publicado') + '</span> Publicado em ' + quando(p.em) + (velho ? '. <b>As mesas ou a capa mudaram depois disso:</b> salve o PDF de novo e publique.' : '.') + '</p>' : '') +
-    '<div class="linha"><label class="bt p" tabindex="0">' + (p ? 'Publicar nova versão' : 'Escolher o PDF e publicar') + '<input type="file" id="pdfPub" accept="application/pdf,.pdf" class="mel" tabindex="-1"></label>' + (p ? '<a class="bt" href="' + esc(S.d.divulgar.pdf.ver) + '">Abrir o publicado</a><button class="bt perigo" data-a="tirarPdf">Tirar do ar</button>' : '') + '</div></section>';
+  return '<section class="caixa pilha naoimp">' + (p ? '<p><span class="tag ' + (velho ? 'aviso' : 'ok') + '">' + (velho ? 'Desatualizado' : 'Publicado') + '</span> Última publicação em ' + quando(p.em) + (velho ? '. <b>As mesas ou a capa mudaram depois disso.</b> Publique de novo.' : '.') + '</p>' : '<p><span class="tag neutra">Ainda não publicado</span> Mestres e jogadores só veem o catálogo depois que você publicar.</p>') +
+    '<div class="linha"><button class="bt p" data-a="pubCat">' + (p ? 'Publicar nova versão' : 'Publicar catálogo') + '</button><button class="bt" data-a="baixarCat">Baixar PDF</button>' + (p ? '<a class="bt" href="' + esc(S.d.divulgar.pdf.ver) + '">Ver o publicado</a><button class="bt perigo" data-a="tirarPdf">Tirar do ar</button>' : '') + '</div>' +
+    '<p class="peq suave">Publicar monta o PDF e coloca em "Ajude a divulgar" para todo mundo. Qualquer pessoa com o link consegue abrir. Não feche a página enquanto ele é montado.</p>' +
+    '<details><summary class="peq">Outras opções</summary><div class="linha" style="padding-top:10px"><button class="bt m" data-a="imprimir">Imprimir</button><label class="bt m" tabindex="0">Publicar um PDF do meu computador<input type="file" id="pdfPub" accept="application/pdf,.pdf" class="mel" tabindex="-1"></label></div></details></section>';
 }
 document.addEventListener('change', async function (e) {
   if (e.target.id !== 'pdfPub' || !e.target.files[0]) return;
@@ -1047,8 +1116,7 @@ document.addEventListener('change', async function (e) {
   if (a.size > 20 * 1048576) return toast('O PDF passa de 20 MB.', true);
   lb.firstChild.textContent = 'Publicando...'; e.target.disabled = true;
   try {
-    var b = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('Não consegui ler o arquivo.')); }; r.readAsDataURL(a); });
-    await api('adm.publicarPdf', { base64: b, mesas: assinatura() }); toast('Catálogo publicado!'); await recarregar();
+    await publicarArquivo(a);
   } catch (x) { toast(x.message, true); lb.firstChild.textContent = antes; e.target.disabled = false; e.target.value = ''; }
 });
 function clasQ(v) { return '<span class="clasq c' + (v || 'x') + '">' + (!v ? '?' : v === 'Livre' ? 'L' : v) + '</span>'; }
@@ -1529,6 +1597,8 @@ var ACOES = {
   divShare: async function (b) { try { await navigator.share({ text: textoDiv(DIV, b.dataset.v) }); } catch (e) { if (e.name !== 'AbortError') await copiar(textoDiv(DIV, b.dataset.v)); } },
   divPdf: telaPdf, pdfBaixar: function () { baixarArq(PDFA.arq); },
   pdfEnviar: async function () { try { await navigator.share({ files: [PDFA.arq] }); } catch (e) { if (e.name !== 'AbortError') baixarArq(PDFA.arq); } },
+  pubCat: async function (b) { await publicarArquivo(await gerarPdf(b)); },
+  baixarCat: async function (b) { baixarArq(await gerarPdf(b)); toast('PDF baixado.'); },
   tirarPdf: async function () { if (await confirmar('Tirar o PDF do ar?', 'Mestres e jogadores deixam de ver o catálogo, e o link para de abrir. Você pode publicar de novo quando quiser.', 'Tirar do ar', true)) { await api('adm.tirarPdf'); await recarregar(); } },
   filtroU: function (b) { S.filtroU = b.dataset.v; S.selU = {}; telaAdmin(); },
   selNadaU: function () { S.selU = {}; telaAdmin(); },
